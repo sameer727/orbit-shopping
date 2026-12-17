@@ -179,11 +179,15 @@ Full reasoning in `docs/DESIGN_DECISIONS.md`. Headlines:
   would add moving parts without adding meaning.
 - **Pure domain modules over component math** — pricing, coupons, payments and orders are
   framework-free functions that are trivially unit-testable.
-- **Swiss-editorial visual system** — cream paper background, ink hairline borders, hard
-  offset shadows, Space Grotesk display type, mono micro-labels. Sharp corners on purpose;
-  checkout drops the decoration to feel calmer.
-- **Original SVG product art** — 12 locally authored illustrations (`scripts/generate-images.mjs`),
-  disclosed as original artwork rather than stock photography.
+- **Quiet-precision storefront (V2 redesign)** — warm neutral canvas `#F8F8F6`, white
+  surfaces with soft shadows, Inter for UI with Space Grotesk for the wordmark and hero
+  display, one accent (`#FF4D24`) reserved for primary actions and the best-offer moment.
+  Research-informed: see `docs/design-research/`.
+- **Generated studio product photography** — 12 product images + hero composition
+  produced with an authorized image-generation tool under a single art direction
+  (warm-grey seamless backdrop, soft directional light, three-quarter perspective,
+  burnt-orange accent detail), optimized to WebP. Disclosed provenance: AI-generated
+  original artwork for this fictional store, not real product photography.
 - **What I'd add with more time:** virtualized catalogue, discount-code A/B in the URL,
   an undo-after-remove flow, and Playwright traces archived in CI.
 

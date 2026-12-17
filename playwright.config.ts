@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["html"], ["list"]] : [["list"]],
   outputDir: "test-results",
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "off",
