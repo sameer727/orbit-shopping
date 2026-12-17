@@ -1,28 +1,44 @@
 @import "tailwindcss";
-@import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
 
 @theme {
-  --color-cream: #f5f2e9;
-  --color-sand: #edeae0;
-  --color-ink: #191919;
-  --color-ink-soft: #454545;
-  --color-orange: #ff542e;
-  --color-orange-ink: #a03310; /* accessible orange for small text on cream/white */
-  --color-muted: #d8d7cf;
-  --color-card: #ffffff;
-  --color-success: #146c43; /* text-safe green (AA on tints) */
+  /* surfaces */
+  --color-canvas: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0f0ed;
+  --color-border-subtle: #e5e5e5;
+  --color-border-strong: #d6d6d3;
+
+  /* text */
+  --color-ink: #121212;
+  --color-ink-secondary: #52525b;
+  --color-ink-muted: #71717a;
+
+  /* brand */
+  --color-accent: #ff4d24;
+  --color-accent-ink: #b93416; /* accent-toned small text — AA on white & canvas */
+  --color-accent-tint: #fff1ec; /* 12% accent wash for badges */
+
+  --color-success: #18794e;
+  --color-success-ink: #146c43;
+  --color-success-tint: #e9f4ee;
   --color-error: #b42318;
-  --color-error-ink: #9a1d12; /* darker error for small text on cream */
+  --color-error-ink: #9a1d12;
+  --color-error-tint: #fdecea;
 
-  --font-display:
-    "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --color-night: #161618;
 
-  --shadow-hard: 4px 4px 0 0 #191919;
-  --shadow-hard-sm: 3px 3px 0 0 #191919;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  --radius-control: 10px;
+  --radius-card: 14px;
+
+  --shadow-card: 0 1px 2px rgb(18 18 18 / 0.04), 0 8px 24px -12px rgb(18 18 18 / 0.08);
+  --shadow-elevated: 0 2px 6px rgb(18 18 18 / 0.06), 0 24px 48px -16px rgb(18 18 18 / 0.18);
+  --shadow-pop: 0 12px 32px -8px rgb(18 18 18 / 0.22);
 }
 
 html {
@@ -30,35 +46,41 @@ html {
 }
 
 body {
-  background-color: var(--color-cream);
+  background-color: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
-  /* mobile safe areas for the sticky checkout bar */
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 ::selection {
-  background: var(--color-orange);
-  color: var(--color-cream);
+  background: var(--color-accent);
+  color: #fff;
 }
 
-/* Visible, consistent focus everywhere */
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
-/* Micro label used across the design system */
-.mono-label {
+/* small code/metadata type — the only remaining mono usage */
+.code-label {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
 }
 
-/* Respect users who prefer less motion */
+/* numeric alignment for prices */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* announcement line in the header */
+.announcement {
+  background: var(--color-surface-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -70,7 +92,6 @@ body {
   }
 }
 
-/* Hide scrollbars on horizontal chip rails while keeping scrollability */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -79,7 +100,7 @@ body {
   scrollbar-width: none;
 }
 
-/* Success checkmark draw animation */
+/* success checkmark draw */
 @keyframes draw-check {
   to {
     stroke-dashoffset: 0;
@@ -88,11 +109,39 @@ body {
 .check-draw {
   stroke-dasharray: 80;
   stroke-dashoffset: 80;
-  animation: draw-check 0.7s ease-out 0.25s forwards;
+  animation: draw-check 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .check-draw {
     stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+/* soft entrance for hero elements, JS-independent */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise-in {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rise-in-2 {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+.rise-in-3 {
+  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .rise-in-2,
+  .rise-in-3 {
     animation: none;
   }
 }

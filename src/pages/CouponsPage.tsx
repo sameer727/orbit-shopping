@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
-import { Check, Copy, Lock, Ticket, TriangleAlert } from "lucide-react";
-import { COUPONS } from "@/data/coupons";
-import { evaluateCoupon, formatExpiry } from "@/domain/coupons";
-import { bestOfferCode } from "@/domain/coupons";
+import { BadgeCheck, Check, Lock, Ticket, TriangleAlert } from "lucide-react";
 import { useShoppingStore } from "@/store/shoppingStore";
 import { computeTotals } from "@/domain/pricing";
+import { evaluateCoupon, formatExpiry } from "@/domain/coupons";
+import { COUPONS } from "@/data/coupons";
 import { formatINR } from "@/domain/money";
+import Button from "@/components/ui/Button";
 
 export default function CouponsPage() {
   const navigate = useNavigate();
@@ -20,28 +20,24 @@ export default function CouponsPage() {
   const [manualError, setManualError] = useState<string | null>(null);
   const [appliedFlash, setAppliedFlash] = useState<string | null>(null);
 
-  const best = bestOfferCode(COUPONS, subtotal);
+  const evaluate = (code: string) => evaluateCoupon(code, subtotal);
+  const eligible = COUPONS.filter((c) => appliedCouponCode !== c.code && evaluate(c.code).ok);
+  const unavailable = COUPONS.filter((c) => appliedCouponCode !== c.code && !evaluate(c.code).ok);
+  const appliedCoupon = COUPONS.find((c) => c.code === appliedCouponCode);
 
-  const eligible = COUPONS.filter((c) => {
-    if (appliedCouponCode === c.code) return false;
-    const r = evaluateCoupon(c.code, subtotal);
-    return r.ok;
-  });
-  const unavailable = COUPONS.filter((c) => {
-    if (appliedCouponCode === c.code) return false;
-    const r = evaluateCoupon(c.code, subtotal);
-    return !r.ok;
-  });
+  const bestEligible = eligible.reduce<{ code: string; discount: number } | null>((best, c) => {
+    const r = evaluate(c.code);
+    if (!r.ok) return best;
+    if (!best || r.discount > best.discount) best = { code: c.code, discount: r.discount };
+    return best;
+  }, null);
 
   const handleApply = (code: string) => {
     const result = applyCoupon(code);
     if (result.ok) {
-      setAppliedFlash(code);
+      setAppliedFlash(code.toUpperCase());
       setManualError(null);
-      // navigate back to the bag after a short confirmation beat
-      window.setTimeout(() => {
-        navigate("/bag");
-      }, 700);
+      window.setTimeout(() => navigate("/bag"), 700);
     } else {
       setManualError(result.reason ?? "This coupon can't be applied.");
     }
@@ -53,34 +49,34 @@ export default function CouponsPage() {
       setManualError("Enter a coupon code first.");
       return;
     }
-    const result = applyCoupon(code);
-    if (result.ok) {
-      setAppliedFlash(code.toUpperCase());
-      setManualError(null);
-      window.setTimeout(() => {
-        navigate("/bag");
-      }, 700);
-    } else {
-      setManualError(result.reason ?? "This coupon can't be applied.");
-    }
+    handleApply(code);
   };
 
   return (
-    <div className="pt-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-4">
-        <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">Coupons</h1>
-        <Link to="/bag" className="mono-label border-b border-ink pb-px hover:text-orange-ink">
+    <div className="pt-6 sm:pt-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Coupons</h1>
+        <Link
+          to="/bag"
+          className="text-sm font-medium text-ink-secondary underline-offset-2 hover:text-ink hover:underline"
+        >
           ← Back to bag
         </Link>
       </div>
-      <p className="mt-3 max-w-lg text-sm text-ink-soft">
-        One coupon per order. Applying a new one replaces the old. Discounts apply to the
-        merchandise subtotal before delivery.
+      <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">
+        One coupon per order — applying a new one replaces the old. Discounts apply to
+        your merchandise subtotal.
+        {subtotal > 0 && (
+          <>
+            {" "}
+            Current subtotal: <strong className="text-ink">{formatINR(subtotal)}</strong>.
+          </>
+        )}
       </p>
 
       {/* manual entry */}
-      <div className="mt-5 border-2 border-ink bg-card p-4">
-        <label htmlFor="coupon-code" className="mono-label text-ink-soft">
+      <div className="mt-5 rounded-card border border-border-subtle bg-surface p-4 sm:p-5">
+        <label htmlFor="coupon-code" className="text-[13px] font-medium text-ink-secondary">
           Have a code?
         </label>
         <div className="mt-2 flex gap-2">
@@ -96,15 +92,11 @@ export default function CouponsPage() {
             aria-invalid={manualError ? true : undefined}
             aria-describedby={manualError ? "coupon-error" : undefined}
             data-testid="coupon-input"
-            className="w-full max-w-xs border-2 border-ink bg-cream px-3 py-2 font-mono text-sm uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-soft/50"
+            className="code-label w-full max-w-xs rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2.5 uppercase placeholder:normal-case placeholder:text-ink-muted focus:border-ink"
           />
-          <button
-            onClick={handleManual}
-            data-testid="coupon-apply-btn"
-            className="border-2 border-ink bg-ink px-4 py-2 font-display text-sm font-bold text-cream shadow-hard-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-          >
+          <Button onClick={handleManual} data-testid="coupon-apply-btn">
             Apply
-          </button>
+          </Button>
         </div>
         {manualError && (
           <p id="coupon-error" role="alert" className="mt-2 text-sm font-medium text-error-ink">
@@ -114,24 +106,22 @@ export default function CouponsPage() {
         {appliedFlash && (
           <p
             role="status"
-            className="mt-2 text-sm font-medium text-success"
+            className="mt-2 flex items-center gap-1.5 text-sm font-medium text-success-ink"
             data-testid="coupon-applied-flash"
           >
-            <Check size={14} className="mr-1 inline" aria-hidden="true" />
+            <Check size={14} aria-hidden="true" />
             {appliedFlash} applied — taking you back to your bag…
           </p>
         )}
       </div>
 
-      {appliedCouponCode && (
+      {appliedCoupon && (
         <div
-          className="mt-4 border-2 border-success/50 bg-success/10 p-3"
+          className="mt-4 flex items-center gap-2.5 rounded-card border border-success/25 bg-success-tint p-4 text-sm font-medium text-success-ink"
           data-testid="currently-applied"
         >
-          <p className="text-sm font-medium text-success">
-            <Check size={14} className="mr-1 inline" aria-hidden="true" />
-            {appliedCouponCode} is applied to your bag.
-          </p>
+          <BadgeCheck size={17} aria-hidden="true" />
+          {appliedCoupon.code} is applied to your bag.
         </div>
       )}
 
@@ -139,20 +129,18 @@ export default function CouponsPage() {
         title="Available now"
         coupons={eligible}
         subtotal={subtotal}
-        bestCode={best?.code ?? null}
+        bestCode={bestEligible?.code ?? null}
         appliedCode={appliedCouponCode}
         onApply={handleApply}
-        emptyText="Nothing unlocked yet — add more to your bag to qualify."
       />
-      {appliedCouponCode && (
+      {appliedCoupon && (
         <CouponList
           title="Applied"
-          coupons={COUPONS.filter((c) => c.code === appliedCouponCode)}
+          coupons={[appliedCoupon]}
           subtotal={subtotal}
           bestCode={null}
           appliedCode={appliedCouponCode}
           onApply={handleApply}
-          emptyText=""
         />
       )}
       <CouponList
@@ -162,7 +150,6 @@ export default function CouponsPage() {
         bestCode={null}
         appliedCode={appliedCouponCode}
         onApply={handleApply}
-        emptyText=""
       />
     </div>
   );
@@ -175,7 +162,6 @@ interface ListProps {
   bestCode: string | null;
   appliedCode: string | null;
   onApply: (code: string) => void;
-  emptyText: string;
 }
 
 function CouponList({
@@ -185,15 +171,16 @@ function CouponList({
   bestCode,
   appliedCode,
   onApply,
-  emptyText,
 }: ListProps) {
-  if (coupons.length === 0) return emptyText ? <SectionTitle>{title}</SectionTitle> : null;
+  if (coupons.length === 0) return null;
   return (
     <section className="mt-8" aria-label={title}>
-      <SectionTitle>{title}</SectionTitle>
+      <h2 className="border-b border-border-subtle pb-2 text-[13px] font-semibold tracking-wide text-ink-muted uppercase">
+        {title}
+      </h2>
       <ul className="mt-3 grid gap-4 sm:grid-cols-2">
         {coupons.map((c, i) => (
-          <CouponTicket
+          <CouponCard
             key={c.code}
             coupon={c}
             index={i}
@@ -204,18 +191,11 @@ function CouponList({
           />
         ))}
       </ul>
-      {coupons.length === 0 && emptyText && (
-        <p className="text-sm text-ink-soft">{emptyText}</p>
-      )}
     </section>
   );
 }
 
-function SectionTitle({ children }: { children: string }) {
-  return <h2 className="mono-label border-b border-ink/20 pb-2 text-ink-soft">{children}</h2>;
-}
-
-function CouponTicket({
+function CouponCard({
   coupon,
   index,
   subtotal,
@@ -238,6 +218,11 @@ function CouponTicket({
   const expired = !unlocked && "reason" in evaluation && /expired/i.test(reason);
   const [copied, setCopied] = useState(false);
 
+  const headline =
+    coupon.type === "flat"
+      ? formatINR(coupon.value)
+      : `${coupon.value}% off`;
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(coupon.code);
@@ -248,100 +233,108 @@ function CouponTicket({
     }
   };
 
+  const accentCard = isBest || isApplied;
+
   return (
     <motion.li
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.25 }}
+      transition={{ delay: index * 0.04, duration: 0.25 }}
       data-testid={`coupon-${coupon.code}`}
-      className={`relative flex overflow-hidden border-2 border-ink ${unlocked ? "bg-card" : "bg-sand"}`}
+      className={`relative overflow-hidden rounded-card border bg-surface ${
+        accentCard ? "border-accent/50 shadow-card" : "border-border-subtle"
+      } ${!unlocked && !isApplied ? "bg-surface-muted" : ""}`}
     >
-      {/* ticket stub */}
-      <div
-        className={`flex w-14 shrink-0 flex-col items-center justify-center gap-1 border-r-2 border-dashed py-4 ${
-          unlocked ? "border-ink/40 bg-orange text-ink" : "border-ink/25 bg-muted text-ink-soft"
-        }`}
-      >
-        <Ticket size={18} aria-hidden="true" />
-        <span className="mono-label font-bold">
-          {coupon.type === "flat" ? "FLAT" : `${coupon.value}%`}
+      {isBest && (
+        <span
+          className="absolute top-0 right-0 rounded-bl-lg bg-accent px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase"
+          data-testid="best-offer-badge"
+        >
+          Best offer
         </span>
-      </div>
+      )}
+      {isApplied && (
+        <span className="absolute top-0 right-0 rounded-bl-lg bg-success px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
+          Applied
+        </span>
+      )}
 
-      <div className="min-w-0 flex-1 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <p className="font-mono text-sm font-bold tracking-wider">{coupon.code}</p>
-            <h3 className="font-display text-base font-bold tracking-tight">{coupon.title}</h3>
-          </div>
-          {isBest && (
-            <span
-              className="mono-label bg-ink px-1.5 py-0.5 font-bold text-cream"
-              data-testid="best-offer-badge"
-            >
-              Best offer
-            </span>
-          )}
-          {isApplied && (
-            <span className="mono-label bg-success px-1.5 py-0.5 font-bold text-cream">
-              Applied
-            </span>
-          )}
-        </div>
-        <p className="mt-1 text-sm text-ink-soft">{coupon.description}</p>
-        <p className="mono-label mt-2 text-ink-soft">
-          Min. order {formatINR(coupon.minSubtotal)} · Expires {formatExpiry(coupon.expiry)}
-        </p>
-
-        <details className="mt-2 text-sm">
-          <summary className="cursor-pointer select-none font-medium underline decoration-dotted underline-offset-2">
-            Terms &amp; conditions
-          </summary>
-          <ul className="mt-1 list-disc space-y-0.5 pl-4 text-ink-soft">
-            {coupon.terms.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </details>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {unlocked || isApplied ? (
-            <button
-              onClick={() => onApply(coupon.code)}
-              data-testid={`apply-${coupon.code}`}
-              className="border-2 border-ink bg-ink px-4 py-1.5 font-display text-sm font-bold text-cream shadow-hard-sm active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-            >
-              {isApplied ? "Applied ✓" : "Apply"}
-            </button>
-          ) : expired ? (
-            <span
-              className="flex items-center gap-1.5 text-sm font-medium text-error-ink"
-              data-testid={`reason-${coupon.code}`}
-            >
-              <TriangleAlert size={14} aria-hidden="true" /> Expired on{" "}
-              {formatExpiry(coupon.expiry)}
-            </span>
-          ) : (
-            <span
-              className="flex items-center gap-1.5 text-sm font-medium text-ink"
-              data-testid={`reason-${coupon.code}`}
-            >
-              <Lock size={14} aria-hidden="true" />
-              Add {formatINR(unlockRemaining)} more to unlock
-            </span>
-          )}
-          <button
-            onClick={copy}
-            className="mono-label flex items-center gap-1 border-b border-ink pb-px hover:text-orange-ink"
-            aria-label={`Copy code ${coupon.code}`}
+      <div className="flex">
+        {/* discount headline block */}
+        <div
+          className={`flex w-24 shrink-0 flex-col items-center justify-center gap-0.5 border-r border-dashed px-2 py-5 text-center ${
+            accentCard ? "border-accent/30 bg-accent-tint" : "border-border-subtle bg-surface-muted"
+          }`}
+        >
+          <span
+            className={`text-lg leading-tight font-bold tracking-tight ${
+              unlocked || isApplied ? "text-accent-ink" : "text-ink-secondary"
+            }`}
           >
-            {copied ? (
-              <Check size={12} aria-hidden="true" />
+            {headline}
+          </span>
+          <span className="flex items-center gap-1 text-[11px] text-ink-muted">
+            <Ticket size={11} aria-hidden="true" /> coupon
+          </span>
+        </div>
+
+        <div className="min-w-0 flex-1 p-4">
+          <p className="code-label font-semibold text-ink">{coupon.code}</p>
+          <h3 className="mt-0.5 text-[15px] font-semibold tracking-tight">{coupon.title}</h3>
+          <p className="mt-0.5 text-[13px] leading-snug text-ink-secondary">
+            {coupon.description}
+          </p>
+          <p className="mt-1.5 text-[12px] text-ink-muted">
+            Min. order {formatINR(coupon.minSubtotal)} · Expires{" "}
+            {formatExpiry(coupon.expiry)}
+          </p>
+
+          <details className="mt-1.5 text-[13px]">
+            <summary className="cursor-pointer font-medium text-ink-secondary underline decoration-dotted underline-offset-2 select-none">
+              Terms &amp; conditions
+            </summary>
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12.5px] text-ink-muted">
+              {coupon.terms.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </details>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            {unlocked || isApplied ? (
+              <Button
+                variant={accentCard ? "accent" : "primary"}
+                size="sm"
+                onClick={() => onApply(coupon.code)}
+                data-testid={`apply-${coupon.code}`}
+              >
+                {isApplied ? "Applied ✓" : "Apply"}
+              </Button>
+            ) : expired ? (
+              <span
+                className="flex items-center gap-1.5 text-[13px] font-medium text-error-ink"
+                data-testid={`reason-${coupon.code}`}
+              >
+                <TriangleAlert size={13} aria-hidden="true" /> Expired on{" "}
+                {formatExpiry(coupon.expiry)}
+              </span>
             ) : (
-              <Copy size={12} aria-hidden="true" />
+              <span
+                className="flex items-center gap-1.5 text-[13px] font-medium text-ink"
+                data-testid={`reason-${coupon.code}`}
+              >
+                <Lock size={13} aria-hidden="true" />
+                Add {formatINR(unlockRemaining)} more to unlock
+              </span>
             )}
-            {copied ? "Copied" : "Copy code"}
-          </button>
+            <button
+              onClick={copy}
+              className="text-[13px] font-medium text-ink-secondary underline-offset-2 hover:text-ink hover:underline"
+              aria-label={`Copy code ${coupon.code}`}
+            >
+              {copied ? "Copied ✓" : "Copy code"}
+            </button>
+          </div>
         </div>
       </div>
     </motion.li>

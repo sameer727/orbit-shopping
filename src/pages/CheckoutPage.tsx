@@ -1,10 +1,18 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CreditCard, Landmark, Banknote, Smartphone, ShieldCheck } from "lucide-react";
+import {
+  Banknote,
+  CreditCard,
+  Landmark,
+  ShieldCheck,
+  Smartphone,
+  Check,
+  MapPin,
+} from "lucide-react";
 import { useShoppingStore } from "@/store/shoppingStore";
 import { computeTotals, isCodEligible } from "@/domain/pricing";
 import { getProduct, getVariant } from "@/data/products";
-import { getBank } from "@/data/banks";
+import { getBank, POPULAR_BANKS, ALL_BANKS } from "@/data/banks";
 import { ADDRESSES, STATES } from "@/data/addresses";
 import {
   BRAND_LABEL,
@@ -23,14 +31,15 @@ import { processMockPayment } from "@/services/mockPayment";
 import type { PaymentKind } from "@/domain/orders";
 import PriceSummary from "@/components/bag/PriceSummary";
 import Button from "@/components/ui/Button";
+import Modal from "@/components/ui/Modal";
 
 type PaymentTab = PaymentKind;
 
-const TABS: { id: PaymentTab; label: string; icon: typeof Smartphone }[] = [
-  { id: "upi", label: "UPI", icon: Smartphone },
-  { id: "card", label: "Card", icon: CreditCard },
-  { id: "netbanking", label: "Net banking", icon: Landmark },
-  { id: "cod", label: "Cash on delivery", icon: Banknote },
+const TABS: { id: PaymentTab; label: string; icon: typeof Smartphone; hint: string }[] = [
+  { id: "upi", label: "UPI", icon: Smartphone, hint: "Pay with an app or UPI ID" },
+  { id: "card", label: "Card", icon: CreditCard, hint: "Credit or debit card" },
+  { id: "netbanking", label: "Net banking", icon: Landmark, hint: "All major Indian banks" },
+  { id: "cod", label: "Cash on delivery", icon: Banknote, hint: "Pay when it arrives" },
 ];
 
 export default function CheckoutPage() {
@@ -47,7 +56,6 @@ export default function CheckoutPage() {
   const addAddress = useShoppingStore((s) => s.addAddress);
   const updateAddress = useShoppingStore((s) => s.updateAddress);
 
-  // stable references: selectors must not create fresh arrays per call
   const customAddresses = useShoppingStore((s) => s.customAddresses);
   const addresses = useMemo(() => [...ADDRESSES, ...customAddresses], [customAddresses]);
   const selectedAddressId = useShoppingStore((s) => s.selectedAddressId);
@@ -64,15 +72,13 @@ export default function CheckoutPage() {
   });
   const [bankId, setBankId] = useState<string | null>(null);
   const [addressErrors, setAddressErrors] = useState<Record<string, string>>({});
-  const [showAddressForm, setShowAddressForm] = useState(false);
-  const [editingAddress, setEditingAddress] = useState<string | null>(null);
+  const [addressModal, setAddressModal] = useState<{ mode: "new" | "edit"; id: string | null } | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
 
-  const selectedAddress = addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
+  const selectedAddress =
+    addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
 
   const codAvailable = isCodEligible(totals.payable);
-
-  // if COD was selected and becomes ineligible after a price change, fall back to UPI
   const effectiveTab: PaymentTab = tab === "cod" && !codAvailable ? "upi" : tab;
 
   const cardErrors = useMemo(() => (tab === "card" ? validateCard(card) : {}), [tab, card]);
@@ -105,16 +111,14 @@ export default function CheckoutPage() {
   if (items.length === 0 && !completedOrder) {
     return (
       <div className="pt-6" data-testid="checkout-empty">
-        <div className="flex flex-col items-center gap-3 border-2 border-dashed border-ink/40 px-6 py-20 text-center">
-          <h1 className="font-display text-2xl font-bold tracking-tight">
-            Nothing to check out
-          </h1>
-          <p className="max-w-sm text-sm text-ink-soft">
+        <div className="mx-auto mt-8 flex max-w-lg flex-col items-center gap-3 rounded-card border border-border-subtle bg-surface px-6 py-16 text-center">
+          <h1 className="text-2xl font-semibold tracking-tight">Nothing to check out</h1>
+          <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
             Your bag is empty. Add something first, then come back.
           </p>
           <Link
             to="/"
-            className="mt-1 border-2 border-ink bg-ink px-5 py-3 font-display text-sm font-bold text-cream shadow-hard-sm"
+            className="mt-1 rounded-[10px] bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-night"
           >
             Browse the catalogue
           </Link>
@@ -124,27 +128,26 @@ export default function CheckoutPage() {
   }
 
   if (completedOrder) {
-    // back-navigation into checkout after the order was placed
     return (
       <div className="pt-6" data-testid="checkout-already-placed">
-        <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-3 border-2 border-ink bg-card px-6 py-12 text-center">
-          <ShieldCheck size={40} aria-hidden="true" className="text-success" />
-          <h1 className="font-display text-2xl font-bold tracking-tight">
+        <div className="mx-auto mt-8 flex max-w-md flex-col items-center gap-3 rounded-card border border-border-subtle bg-surface px-6 py-12 text-center">
+          <ShieldCheck size={38} aria-hidden="true" className="text-success-ink" />
+          <h1 className="text-2xl font-semibold tracking-tight">
             Order {completedOrder.orderId} is already placed
           </h1>
-          <p className="text-sm text-ink-soft">
+          <p className="text-sm leading-relaxed text-ink-secondary">
             This bag has been checked out. Start a new order to shop again.
           </p>
           <div className="mt-2 flex gap-3">
             <Link
               to="/success"
-              className="border-2 border-ink bg-card px-4 py-2 font-display text-sm font-bold shadow-hard-sm"
+              className="rounded-[10px] border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:border-ink"
             >
               View order
             </Link>
             <Link
               to="/"
-              className="border-2 border-ink bg-orange px-4 py-2 font-display text-sm font-bold shadow-hard-sm"
+              className="rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-105"
             >
               New order
             </Link>
@@ -157,8 +160,7 @@ export default function CheckoutPage() {
   const handlePay = async () => {
     if (checkoutPhase !== "idle") return;
     if (!selectedAddress) return;
-    // synchronous guard — beginCheckout flips the phase atomically
-    if (!beginCheckout()) return;
+    if (!beginCheckout()) return; // synchronous duplicate-submission guard
 
     setPayError(null);
     try {
@@ -167,9 +169,7 @@ export default function CheckoutPage() {
         upi: effectiveTab === "upi" ? upi : undefined,
         cardLast4: effectiveTab === "card" ? card.number.replace(/\D/g, "") : undefined,
         bankName:
-          effectiveTab === "netbanking" && bankId
-            ? (getBank(bankId)?.name ?? bankId)
-            : undefined,
+          effectiveTab === "netbanking" && bankId ? (getBank(bankId)?.name ?? bankId) : undefined,
         payable: totals.payable,
       });
       completeOrder({
@@ -184,33 +184,60 @@ export default function CheckoutPage() {
       cancelCheckout();
       setPayError("Payment failed. Nothing was charged — please try again.");
     } finally {
-      // clear sensitive inputs after completion or abandonment
       setCard({ number: "", expiryMonth: "", expiryYear: "", cvv: "", name: "" });
     }
   };
 
+  const payLabel =
+    checkoutPhase === "processing"
+      ? "Processing…"
+      : effectiveTab === "cod"
+        ? `Place order · ₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`
+        : `Pay ₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`;
+
   return (
-    <div className="pt-6">
-      <div className="border-b-2 border-ink pb-4">
-        <p className="mono-label text-orange-ink">Step 3 of 3 — almost there</p>
-        <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-          Checkout
-        </h1>
-      </div>
+    <div className="pt-6 sm:pt-8">
+      {/* progress */}
+      <ol className="mb-6 flex items-center gap-2 text-[13px] font-medium" aria-label="Checkout progress">
+        {[
+          { label: "Bag", done: true },
+          { label: "Checkout", done: false, current: true },
+          { label: "Confirmation", done: false },
+        ].map((step, i) => (
+          <li key={step.label} className="flex items-center gap-2">
+            {i > 0 && <span className="h-px w-6 bg-border-strong" aria-hidden="true" />}
+            <span
+              className={`flex items-center gap-1.5 ${
+                step.current ? "text-ink" : "text-ink-muted"
+              }`}
+              aria-current={step.current ? "step" : undefined}
+            >
+              {step.done && (
+                <Check size={13} className="text-success-ink" aria-hidden="true" />
+              )}
+              {step.label}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Checkout</h1>
 
       <div
-        className="mt-4 border-2 border-orange bg-orange/10 px-3 py-2 text-sm font-medium"
+        className="mt-4 flex items-start gap-2.5 rounded-card border border-accent/25 bg-accent-tint px-4 py-3 text-sm text-accent-ink"
         role="note"
       >
-        <ShieldCheck size={16} className="mr-1.5 inline" aria-hidden="true" />
-        Demo checkout — use only the provided fictional payment details. No real payment will be
-        processed.
+        <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <p>
+          <strong className="font-semibold">Demo checkout.</strong> Use only the provided
+          fictional payment details — no real payment will be processed.
+        </p>
       </div>
 
       {couponNotice && (
         <div
           role="status"
-          className="mt-3 border-2 border-error/50 bg-error/10 px-3 py-2 text-sm text-error-ink"
+          className="mt-3 rounded-card border border-error/25 bg-error-tint px-4 py-3 text-sm text-error-ink"
           data-testid="checkout-coupon-notice"
         >
           {couponNotice.reason} Review your bag and pick a payment method again.
@@ -219,161 +246,146 @@ export default function CheckoutPage() {
       {payError && (
         <div
           role="alert"
-          className="mt-3 border-2 border-error bg-error/10 px-3 py-2 text-sm font-medium text-error-ink"
+          className="mt-3 rounded-card border border-error/30 bg-error-tint px-4 py-3 text-sm font-medium text-error-ink"
           data-testid="payment-error"
         >
           {payError}
         </div>
       )}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem] lg:items-start">
-        <div className="space-y-8">
-          {/* ── Delivery ─────────────────────────────────────────────── */}
-          <section aria-labelledby="address-heading" className="border-2 border-ink bg-card">
-            <h2
-              id="address-heading"
-              className="border-b border-ink/15 px-4 py-3 font-display text-base font-bold tracking-tight"
-            >
-              1 · Delivery address
-              <span className="mono-label ml-2 font-normal text-ink-soft">demo data only</span>
-            </h2>
-            <div className="p-4">
-              <div
-                role="radiogroup"
-                aria-label="Saved addresses"
-                className="grid gap-3 sm:grid-cols-2"
-              >
+      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_21rem] lg:items-start">
+        <div className="space-y-6">
+          {/* ── Delivery address ── */}
+          <section aria-labelledby="address-heading" className="rounded-card border border-border-subtle bg-surface">
+            <div className="flex items-center justify-between px-5 pt-4 pb-1">
+              <h2 id="address-heading" className="text-base font-semibold tracking-tight">
+                Delivery address
+              </h2>
+              <span className="text-[12px] text-ink-muted">demo data only</span>
+            </div>
+            <div className="p-5 pt-3">
+              <div role="radiogroup" aria-label="Saved addresses" className="grid gap-3 sm:grid-cols-2">
                 {addresses.map((a) => {
                   const active = a.id === selectedAddress?.id;
                   return (
-                    <div
+                    <label
                       key={a.id}
-                      className={`relative border-2 p-3 transition-colors ${
-                        active ? "border-ink bg-cream" : "border-ink/25 bg-card"
+                      className={`relative cursor-pointer rounded-xl border p-4 transition-all duration-150 ${
+                        active
+                          ? "border-ink bg-canvas shadow-card"
+                          : "border-border-subtle bg-surface hover:border-border-strong"
                       }`}
                       data-testid={`address-${a.id}`}
                     >
-                      <label className="flex items-start gap-2">
+                      <span className="flex items-start gap-2.5">
                         <input
                           type="radio"
                           name="address"
                           checked={active}
                           onChange={() => selectAddress(a.id)}
-                          className="mt-1 accent-[#191919]"
+                          className="mt-1 accent-[#121212]"
                         />
-                        <span>
-                          <span className="mono-label text-ink-soft">{a.label}</span>
-                          <span className="block text-sm font-bold">{a.fullName}</span>
-                          <span className="block text-sm text-ink-soft">
+                        <span className="min-w-0">
+                          <span className="flex items-center gap-1.5 text-[12px] font-medium tracking-wide text-ink-muted uppercase">
+                            <MapPin size={11} aria-hidden="true" /> {a.label}
+                          </span>
+                          <span className="mt-0.5 block text-sm font-semibold">{a.fullName}</span>
+                          <span className="block text-[13px] leading-relaxed text-ink-secondary">
                             {a.line1}
                             {a.line2 ? `, ${a.line2}` : ""}, {a.city}, {a.state} — {a.pin}
                           </span>
-                          <span className="mono-label block text-ink-soft">+91 {a.phone}</span>
+                          <span className="code-label mt-0.5 block text-ink-muted">
+                            +91 {a.phone}
+                          </span>
                         </span>
-                      </label>
+                      </span>
                       <button
-                        onClick={() => {
-                          setEditingAddress(a.id);
-                          setShowAddressForm(true);
+                        type="button"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setAddressModal({ mode: "edit", id: a.id });
                         }}
-                        className="mono-label mt-2 border-b border-ink pb-px hover:text-orange-ink"
+                        className="mt-2 text-[13px] font-medium text-accent-ink underline-offset-2 hover:underline"
                         aria-label={`Edit ${a.label} address`}
                       >
                         Edit
                       </button>
-                    </div>
+                    </label>
                   );
                 })}
                 <button
-                  onClick={() => {
-                    setEditingAddress(null);
-                    setShowAddressForm(true);
-                  }}
-                  className="border-2 border-dashed border-ink/50 p-3 text-left transition-colors hover:border-ink"
+                  type="button"
+                  onClick={() => setAddressModal({ mode: "new", id: null })}
+                  className="rounded-xl border border-dashed border-border-strong p-4 text-left transition-colors hover:border-ink"
                   data-testid="add-address-btn"
                 >
-                  <span className="font-display text-sm font-bold">+ Add a new address</span>
-                  <span className="block text-sm text-ink-soft">
+                  <span className="text-sm font-semibold">+ Add a new address</span>
+                  <span className="mt-0.5 block text-[13px] text-ink-secondary">
                     Mock address book — nothing leaves your browser.
                   </span>
                 </button>
               </div>
-
-              {showAddressForm && (
-                <AddressForm
-                  key={editingAddress ?? "new"}
-                  addressId={editingAddress}
-                  initial={
-                    editingAddress ? addresses.find((a) => a.id === editingAddress) : undefined
-                  }
-                  errors={addressErrors}
-                  onSubmit={(values, id) => {
-                    const errs = validateAddressInput(values);
-                    setAddressErrors(errs);
-                    if (Object.keys(errs).length > 0) return;
-                    if (id) {
-                      updateAddress({ id, ...values, label: values.label });
-                    } else {
-                      addAddress({
-                        id: `addr-${Date.now().toString(36)}`,
-                        ...values,
-                        label: values.label || "Other",
-                      });
-                    }
-                    setShowAddressForm(false);
-                    setEditingAddress(null);
-                    setAddressErrors({});
-                  }}
-                  onCancel={() => {
-                    setShowAddressForm(false);
-                    setEditingAddress(null);
-                    setAddressErrors({});
-                  }}
-                />
-              )}
             </div>
           </section>
 
-          {/* ── Payment ──────────────────────────────────────────────── */}
-          <section aria-labelledby="payment-heading" className="border-2 border-ink bg-card">
-            <h2
-              id="payment-heading"
-              className="border-b border-ink/15 px-4 py-3 font-display text-base font-bold tracking-tight"
-            >
-              2 · Payment method
+          {/* ── Payment ── */}
+          <section aria-labelledby="payment-heading" className="rounded-card border border-border-subtle bg-surface">
+            <h2 id="payment-heading" className="px-5 pt-4 pb-3 text-base font-semibold tracking-tight">
+              Payment method
             </h2>
 
-            <div
-              role="tablist"
-              aria-label="Payment methods"
-              className="flex border-b border-ink/15"
-            >
-              {TABS.map(({ id, label, icon: Icon }) => {
+            <div role="tablist" aria-label="Payment methods" className="px-3 pb-3">
+              {TABS.map(({ id, label, icon: Icon, hint }) => {
                 const disabled = id === "cod" && !codAvailable;
                 const active = effectiveTab === id;
                 return (
                   <button
                     key={id}
                     role="tab"
-                    aria-label={label}
                     aria-selected={active}
                     aria-controls={`panel-${id}`}
                     id={`tab-${id}`}
                     disabled={disabled}
                     onClick={() => setTab(id)}
                     data-testid={`tab-${id}`}
-                    className={`mono-label flex flex-1 items-center justify-center gap-1.5 border-b-2 px-2 py-3 transition-colors sm:gap-2 ${
-                      active ? "border-ink text-ink" : "border-transparent text-ink-soft"
-                    } ${disabled ? "cursor-not-allowed opacity-40" : "hover:bg-sand"}`}
+                    className={`mb-2 flex w-full items-center gap-3 rounded-xl border px-4 py-3.5 text-left transition-all duration-150 last:mb-0 ${
+                      active
+                        ? "border-ink bg-canvas shadow-card"
+                        : "border-border-subtle bg-surface hover:border-border-strong"
+                    } ${disabled ? "cursor-not-allowed opacity-45" : ""}`}
                   >
-                    <Icon size={15} aria-hidden="true" />
-                    <span className="hidden sm:inline">{label}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                        active ? "bg-ink text-white" : "bg-surface-muted text-ink-secondary"
+                      }`}
+                    >
+                      <Icon size={16} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">{label}</span>
+                      <span className="block truncate text-[12.5px] text-ink-secondary">
+                        {disabled
+                          ? "Available for orders below ₹5,000"
+                          : id === "cod" && !codAvailable
+                            ? `Not available — payable is ₹${(totals.payable / 100).toLocaleString("en-IN")}`
+                            : hint}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                        active ? "border-ink bg-ink" : "border-border-strong"
+                      }`}
+                    >
+                      {active && <Check size={11} className="text-white" />}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="p-4">
+            <div className="border-t border-border-subtle p-5">
               {effectiveTab === "cod" && !codAvailable && (
                 <p className="text-sm font-medium text-error-ink" data-testid="cod-unavailable">
                   Cash on delivery is available for orders below ₹5,000 only. Your payable
@@ -383,7 +395,7 @@ export default function CheckoutPage() {
 
               {effectiveTab === "upi" && (
                 <div id="panel-upi" role="tabpanel" aria-labelledby="tab-upi">
-                  <p className="mono-label mb-2 text-ink-soft">Pay with an app</p>
+                  <p className="mb-2 text-[13px] font-medium text-ink-secondary">Pay with an app</p>
                   <div className="flex flex-wrap gap-2">
                     {UPI_APPS.map((app) => {
                       const active = upi.kind === "app" && upi.app === app.id;
@@ -393,17 +405,22 @@ export default function CheckoutPage() {
                           onClick={() => setUpi({ kind: "app", app: app.id })}
                           aria-pressed={active}
                           data-testid={`upi-app-${app.id}`}
-                          className={`border-2 px-4 py-2 text-sm font-bold transition-colors ${
-                            active ? "border-ink bg-ink text-cream" : "border-ink hover:bg-sand"
+                          className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                            active
+                              ? "border-ink bg-ink text-white"
+                              : "border-border-strong bg-surface hover:border-ink"
                           }`}
                         >
+                          <span aria-hidden="true" className="text-base leading-none">
+                            {app.id === "gpay" ? "G" : app.id === "phonepe" ? "पे" : "₹"}
+                          </span>
                           {app.name}
                         </button>
                       );
                     })}
                   </div>
                   <div className="mt-4">
-                    <label htmlFor="upi-id" className="mono-label text-ink-soft">
+                    <label htmlFor="upi-id" className="text-[13px] font-medium text-ink-secondary">
                       or enter a UPI ID
                     </label>
                     <input
@@ -412,27 +429,19 @@ export default function CheckoutPage() {
                       onChange={(e) => setUpi({ kind: "id", upiId: e.target.value })}
                       placeholder="demo@upi"
                       autoComplete="off"
-                      aria-invalid={
-                        upi.kind === "id" && upi.upiId && !upiError.ok ? true : undefined
-                      }
+                      aria-invalid={upi.kind === "id" && upi.upiId && !upiError.ok ? true : undefined}
                       aria-describedby={
-                        upi.kind === "id" && upi.upiId && !upiError.ok
-                          ? "upi-error"
-                          : "upi-hint"
+                        upi.kind === "id" && upi.upiId && !upiError.ok ? "upi-error" : "upi-hint"
                       }
                       data-testid="upi-id-input"
-                      className="mt-1.5 w-full max-w-xs border-2 border-ink bg-cream px-3 py-2 font-mono text-sm"
+                      className="code-label mt-1.5 w-full max-w-xs rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2.5 focus:border-ink"
                     />
                     {upi.kind === "id" && upi.upiId && !upiError.ok ? (
-                      <p
-                        id="upi-error"
-                        role="alert"
-                        className="mt-1.5 text-sm font-medium text-error-ink"
-                      >
+                      <p id="upi-error" role="alert" className="mt-1.5 text-sm font-medium text-error-ink">
                         {upiError.error}
                       </p>
                     ) : (
-                      <p id="upi-hint" className="mono-label mt-1.5 text-ink-soft">
+                      <p id="upi-hint" className="mt-1.5 text-[12.5px] text-ink-muted">
                         Try demo@upi · fail@upi simulates a failure
                       </p>
                     )}
@@ -443,7 +452,7 @@ export default function CheckoutPage() {
               {effectiveTab === "card" && (
                 <div id="panel-card" role="tabpanel" aria-labelledby="tab-card">
                   <CardFields card={card} onChange={setCard} errors={cardErrors} />
-                  <p className="mono-label mt-3 text-ink-soft">
+                  <p className="mt-3 text-[12.5px] leading-relaxed text-ink-muted">
                     Demo fixtures — Visa {DEMO_CARDS.visa.replace(/(\d{4})(?=\d)/g, "$1 ")} · MC{" "}
                     {DEMO_CARDS.mastercard.replace(/(\d{4})(?=\d)/g, "$1 ")} · RuPay{" "}
                     {DEMO_CARDS.rupay.replace(/(\d{4})(?=\d)/g, "$1 ")} · any future expiry
@@ -453,14 +462,14 @@ export default function CheckoutPage() {
 
               {effectiveTab === "netbanking" && (
                 <div id="panel-netbanking" role="tabpanel" aria-labelledby="tab-netbanking">
-                  <p className="mono-label mb-2 text-ink-soft">Popular banks</p>
-                  <BankPicker bankId={bankId} onSelect={setBankId} popularOnly />
+                  <p className="mb-2 text-[13px] font-medium text-ink-secondary">Popular banks</p>
+                  <BankPicker bankId={bankId} onSelect={setBankId} banks={POPULAR_BANKS} idPrefix="bank" />
                   <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-medium underline decoration-dotted underline-offset-2">
+                    <summary className="cursor-pointer text-sm font-medium text-ink-secondary underline decoration-dotted underline-offset-2 select-none">
                       All banks
                     </summary>
-                    <div className="mt-2">
-                      <BankPicker bankId={bankId} onSelect={setBankId} />
+                    <div className="mt-2.5">
+                      <BankPicker bankId={bankId} onSelect={setBankId} banks={ALL_BANKS} idPrefix="bankfull" />
                     </div>
                   </details>
                   {!bankError.ok && bankId !== null && (
@@ -468,7 +477,7 @@ export default function CheckoutPage() {
                       {bankError.error}
                     </p>
                   )}
-                  <p className="mono-label mt-3 text-ink-soft">
+                  <p className="mt-3 text-[12.5px] text-ink-muted">
                     Mock only — no bank login is ever shown or collected.
                   </p>
                 </div>
@@ -476,7 +485,7 @@ export default function CheckoutPage() {
 
               {effectiveTab === "cod" && codAvailable && (
                 <div id="panel-cod" role="tabpanel" aria-labelledby="tab-cod">
-                  <p className="text-sm">
+                  <p className="text-sm leading-relaxed">
                     Pay <strong>₹{(totals.payable / 100).toLocaleString("en-IN")}</strong> in
                     cash when your order arrives. Keep exact change handy.
                   </p>
@@ -486,12 +495,15 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        {/* ── Sticky summary ───────────────────────────────────────── */}
-        <aside className="lg:sticky lg:top-6" aria-label="Order summary">
+        {/* ── Sticky summary ── */}
+        <aside className="lg:sticky lg:top-24" aria-label="Order summary">
           <PriceSummary totals={totals} appliedCouponCode={appliedCouponCode} />
-          <ul className="mt-4 border-2 border-ink bg-card p-3" data-testid="checkout-items">
+          <ul
+            className="mt-4 divide-y divide-border-subtle rounded-card border border-border-subtle bg-surface px-4"
+            data-testid="checkout-items"
+          >
             {items.map((item) => (
-              <li key={`${item.productId}::${item.variantId}`} className="py-1 text-sm">
+              <li key={`${item.productId}::${item.variantId}`} className="py-2.5 text-sm first:pt-0.5 last:pb-0.5">
                 <CheckoutItemLine
                   productId={item.productId}
                   variantId={item.variantId}
@@ -501,7 +513,6 @@ export default function CheckoutPage() {
             ))}
           </ul>
 
-          {/* desktop pay button */}
           <div className="mt-4 hidden lg:block">
             <Button
               variant="accent"
@@ -512,14 +523,10 @@ export default function CheckoutPage() {
               onClick={handlePay}
               data-testid="pay-button"
             >
-              {checkoutPhase === "processing"
-                ? "Processing…"
-                : effectiveTab === "cod"
-                  ? `Place order · ₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`
-                  : `Pay ₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`}
+              {payLabel}
             </Button>
             {!paymentValid && (
-              <p className="mono-label mt-2 text-ink-soft">
+              <p className="mt-2 text-center text-[12.5px] text-ink-muted">
                 Complete the payment details to continue
               </p>
             )}
@@ -528,32 +535,64 @@ export default function CheckoutPage() {
       </div>
 
       {/* mobile sticky pay bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-cream px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border-subtle bg-canvas/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-md lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           <div>
-            <p className="mono-label text-ink-soft">Amount payable</p>
-            <p className="font-display text-lg font-bold" data-testid="mobile-payable">
+            <p className="text-[12px] text-ink-muted">Amount payable</p>
+            <p className="tabular text-lg font-bold tracking-tight" data-testid="mobile-payable">
               ₹{Math.round(totals.payable / 100).toLocaleString("en-IN")}
             </p>
           </div>
           <Button
             variant="accent"
-            className="min-w-40"
+            className="min-w-44"
             disabled={!canPay}
             loading={checkoutPhase === "processing"}
             onClick={handlePay}
             data-testid="pay-button-mobile"
           >
-            {checkoutPhase === "processing"
-              ? "Processing…"
-              : effectiveTab === "cod"
-                ? "Place order"
-                : "Pay now"}
+            {checkoutPhase === "processing" ? "Processing…" : effectiveTab === "cod" ? "Place order" : "Pay now"}
           </Button>
         </div>
       </div>
-      {/* spacer so the sticky bar never covers the footer content */}
-      <div className="h-20 lg:hidden" aria-hidden="true" />
+      <div className="h-24 lg:hidden" aria-hidden="true" />
+
+      {/* address add/edit modal */}
+      <Modal
+        open={addressModal !== null}
+        onClose={() => setAddressModal(null)}
+        title={addressModal?.mode === "edit" ? "Edit address" : "Add a new address"}
+        description="Demo only — stored in your browser, never transmitted."
+      >
+        <AddressForm
+          key={addressModal?.id ?? "new"}
+          addressId={addressModal?.id ?? null}
+          initial={
+            addressModal?.id ? addresses.find((a) => a.id === addressModal.id) : undefined
+          }
+          errors={addressErrors}
+          onSubmit={(values, id) => {
+            const errs = validateAddressInput(values);
+            setAddressErrors(errs);
+            if (Object.keys(errs).length > 0) return;
+            if (id) {
+              updateAddress({ id, ...values, label: values.label });
+            } else {
+              addAddress({
+                id: `addr-${Date.now().toString(36)}`,
+                ...values,
+                label: values.label || "Other",
+              });
+            }
+            setAddressModal(null);
+            setAddressErrors({});
+          }}
+          onCancel={() => {
+            setAddressModal(null);
+            setAddressErrors({});
+          }}
+        />
+      </Modal>
     </div>
   );
 }
@@ -574,10 +613,10 @@ function CheckoutItemLine({
   if (!product || !variant) return null;
   return (
     <span className="flex items-center justify-between gap-2">
-      <span className="truncate">
+      <span className="min-w-0 truncate">
         {product.name} · {variant.name} × {quantity}
       </span>
-      <span className="font-mono">{`₹${Math.round((product.price * quantity) / 100).toLocaleString("en-IN")}`}</span>
+      <span className="tabular shrink-0">{`₹${Math.round((product.price * quantity) / 100).toLocaleString("en-IN")}`}</span>
     </span>
   );
 }
@@ -592,11 +631,19 @@ function CardFields({
   errors: Record<string, string>;
 }) {
   const brand = detectCardBrand(card.number);
+  const inputCls =
+    "mt-1.5 w-full rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2.5 text-sm focus:border-ink";
+  const errText = "mt-1 text-sm font-medium text-error-ink";
   return (
     <div className="grid grid-cols-2 gap-3" data-testid="card-form">
       <div className="col-span-2">
-        <label htmlFor="card-number" className="mono-label text-ink-soft">
-          Card number {brand && <span className="text-orange-ink">· {BRAND_LABEL[brand]}</span>}
+        <label htmlFor="card-number" className="text-[13px] font-medium text-ink-secondary">
+          Card number{" "}
+          {brand && (
+            <span className="ml-1 rounded-full bg-accent-tint px-1.5 py-px text-[11px] font-semibold text-accent-ink">
+              {BRAND_LABEL[brand]}
+            </span>
+          )}
         </label>
         <input
           id="card-number"
@@ -608,20 +655,16 @@ function CardFields({
           aria-invalid={errors.number ? true : undefined}
           aria-describedby={errors.number ? "card-number-error" : undefined}
           data-testid="card-number"
-          className="mt-1.5 w-full border-2 border-ink bg-cream px-3 py-2 font-mono text-sm"
+          className={`${inputCls} code-label`}
         />
         {errors.number && (
-          <p
-            id="card-number-error"
-            role="alert"
-            className="mt-1 text-sm font-medium text-error-ink"
-          >
+          <p id="card-number-error" role="alert" className={errText}>
             {errors.number}
           </p>
         )}
       </div>
       <div>
-        <label htmlFor="card-expiry" className="mono-label text-ink-soft">
+        <label htmlFor="card-expiry" className="text-[13px] font-medium text-ink-secondary">
           Expiry (MM/YY)
         </label>
         <div className="mt-1.5 flex gap-1.5">
@@ -632,14 +675,12 @@ function CardFields({
             maxLength={2}
             autoComplete="off"
             value={card.expiryMonth}
-            onChange={(e) =>
-              onChange({ ...card, expiryMonth: e.target.value.replace(/\D/g, "") })
-            }
+            onChange={(e) => onChange({ ...card, expiryMonth: e.target.value.replace(/\D/g, "") })}
             aria-label="Expiry month"
             data-testid="card-expiry-month"
-            className="w-full border-2 border-ink bg-cream px-3 py-2 text-center font-mono text-sm"
+            className={`${inputCls} mt-0 text-center`}
           />
-          <span aria-hidden="true" className="self-center font-bold">
+          <span aria-hidden="true" className="self-center font-semibold text-ink-muted">
             /
           </span>
           <input
@@ -648,17 +689,15 @@ function CardFields({
             maxLength={2}
             autoComplete="off"
             value={card.expiryYear}
-            onChange={(e) =>
-              onChange({ ...card, expiryYear: e.target.value.replace(/\D/g, "") })
-            }
+            onChange={(e) => onChange({ ...card, expiryYear: e.target.value.replace(/\D/g, "") })}
             aria-label="Expiry year"
             data-testid="card-expiry-year"
-            className="w-full border-2 border-ink bg-cream px-3 py-2 text-center font-mono text-sm"
+            className={`${inputCls} mt-0 text-center`}
           />
         </div>
       </div>
       <div>
-        <label htmlFor="card-cvv" className="mono-label text-ink-soft">
+        <label htmlFor="card-cvv" className="text-[13px] font-medium text-ink-secondary">
           CVV
         </label>
         <input
@@ -673,11 +712,11 @@ function CardFields({
           aria-invalid={errors.cvv ? true : undefined}
           aria-describedby={errors.cvv ? "card-cvv-error" : undefined}
           data-testid="card-cvv"
-          className="mt-1.5 w-full border-2 border-ink bg-cream px-3 py-2 font-mono text-sm"
+          className={inputCls}
         />
       </div>
       <div className="col-span-2">
-        <label htmlFor="card-name" className="mono-label text-ink-soft">
+        <label htmlFor="card-name" className="text-[13px] font-medium text-ink-secondary">
           Name on card
         </label>
         <input
@@ -688,23 +727,23 @@ function CardFields({
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? "card-name-error" : undefined}
           data-testid="card-name"
-          className="mt-1.5 w-full border-2 border-ink bg-cream px-3 py-2 text-sm"
+          className={inputCls}
         />
       </div>
       {(errors.expiry || errors.cvv || errors.name) && (
         <div className="col-span-2 space-y-1">
           {errors.expiry && (
-            <p role="alert" className="text-sm font-medium text-error-ink">
+            <p role="alert" className={errText}>
               {errors.expiry}
             </p>
           )}
           {errors.cvv && (
-            <p id="card-cvv-error" role="alert" className="text-sm font-medium text-error-ink">
+            <p id="card-cvv-error" role="alert" className={errText}>
               {errors.cvv}
             </p>
           )}
           {errors.name && (
-            <p id="card-name-error" role="alert" className="text-sm font-medium text-error-ink">
+            <p id="card-name-error" role="alert" className={errText}>
               {errors.name}
             </p>
           )}
@@ -717,44 +756,16 @@ function CardFields({
 function BankPicker({
   bankId,
   onSelect,
-  popularOnly = false,
+  banks,
+  idPrefix,
 }: {
   bankId: string | null;
   onSelect: (id: string) => void;
-  popularOnly?: boolean;
+  banks: { id: string; name: string; initials: string }[];
+  idPrefix: string;
 }) {
-  const banks = popularOnly
-    ? [
-        { id: "sbi", name: "State Bank of India", initials: "SB" },
-        { id: "hdfc", name: "HDFC Bank", initials: "HD" },
-        { id: "icici", name: "ICICI Bank", initials: "IC" },
-        { id: "axis", name: "Axis Bank", initials: "AX" },
-        { id: "kotak", name: "Kotak Mahindra Bank", initials: "KO" },
-      ]
-    : [
-        { id: "sbi", name: "State Bank of India", initials: "SB" },
-        { id: "hdfc", name: "HDFC Bank", initials: "HD" },
-        { id: "icici", name: "ICICI Bank", initials: "IC" },
-        { id: "axis", name: "Axis Bank", initials: "AX" },
-        { id: "kotak", name: "Kotak Mahindra Bank", initials: "KO" },
-        { id: "pnb", name: "Punjab National Bank", initials: "PN" },
-        { id: "baroda", name: "Bank of Baroda", initials: "BO" },
-        { id: "canara", name: "Canara Bank", initials: "CA" },
-        { id: "union", name: "Union Bank of India", initials: "UB" },
-        { id: "idfc", name: "IDFC First Bank", initials: "ID" },
-        { id: "yes", name: "Yes Bank", initials: "YE" },
-        { id: "indusind", name: "IndusInd Bank", initials: "IN" },
-        { id: "federal", name: "Federal Bank", initials: "FE" },
-        { id: "bandhan", name: "Bandhan Bank", initials: "BA" },
-        { id: "rbl", name: "RBL Bank", initials: "RB" },
-      ];
-
   return (
-    <div
-      className="grid grid-cols-3 gap-2 sm:grid-cols-4"
-      role="radiogroup"
-      aria-label="Choose a bank"
-    >
+    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Choose a bank">
       {banks.map((b) => {
         const active = bankId === b.id;
         return (
@@ -762,13 +773,19 @@ function BankPicker({
             key={b.id}
             onClick={() => onSelect(b.id)}
             aria-pressed={active}
-            data-testid={popularOnly ? `bank-${b.id}` : `bankfull-${b.id}`}
-            className={`flex flex-col items-center gap-1 border-2 px-2 py-3 transition-colors ${
-              active ? "border-ink bg-ink text-cream" : "border-ink/25 hover:border-ink"
+            data-testid={`${idPrefix}-${b.id}`}
+            className={`flex flex-col items-center gap-1 rounded-xl border px-2 py-3 transition-colors ${
+              active ? "border-ink bg-canvas shadow-card" : "border-border-subtle hover:border-border-strong"
             }`}
           >
-            <span className="font-mono text-sm font-bold">{b.initials}</span>
-            <span className="text-center text-[0.65rem] leading-tight">{b.name}</span>
+            <span
+              className={`code-label rounded-md px-1.5 py-0.5 text-xs font-bold ${
+                active ? "bg-ink text-white" : "bg-surface-muted text-ink-secondary"
+              }`}
+            >
+              {b.initials}
+            </span>
+            <span className="text-center text-[11px] leading-tight text-ink-secondary">{b.name}</span>
           </button>
         );
       })}
@@ -815,6 +832,9 @@ function AddressForm({
   const set = (k: keyof AddressFormValues) => (e: { target: { value: string } }) =>
     setValues((v) => ({ ...v, [k]: e.target.value }));
 
+  const inputCls =
+    "mt-1 w-full rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2.5 text-sm focus:border-ink";
+
   const field = (
     name: keyof AddressFormValues,
     label: string,
@@ -822,7 +842,7 @@ function AddressForm({
     testId?: string,
   ) => (
     <div>
-      <label htmlFor={`af-${name}`} className="mono-label text-ink-soft">
+      <label htmlFor={`af-${name}`} className="text-[13px] font-medium text-ink-secondary">
         {label}
       </label>
       <input
@@ -832,15 +852,11 @@ function AddressForm({
         aria-invalid={errors[name] ? true : undefined}
         aria-describedby={errors[name] ? `af-${name}-error` : undefined}
         data-testid={testId}
-        className="mt-1 w-full border-2 border-ink bg-cream px-3 py-2 text-sm"
+        className={inputCls}
         {...props}
       />
       {errors[name] && (
-        <p
-          id={`af-${name}-error`}
-          role="alert"
-          className="mt-1 text-sm font-medium text-error-ink"
-        >
+        <p id={`af-${name}-error`} role="alert" className="mt-1 text-sm font-medium text-error-ink">
           {errors[name]}
         </p>
       )}
@@ -849,29 +865,21 @@ function AddressForm({
 
   return (
     <form
-      className="mt-4 border-2 border-dashed border-ink/50 p-4"
+      className="mt-1"
       data-testid="address-form"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit(values, addressId);
       }}
     >
-      <p className="mono-label mb-3 text-ink-soft">
-        {addressId ? "Edit address" : "New address"} — demo only, stored in your browser
-      </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {field("fullName", "Full name", { autoComplete: "off" }, "af-fullName")}
-        {field(
-          "phone",
-          "Phone (10 digits)",
-          { inputMode: "numeric", maxLength: "10" },
-          "af-phone",
-        )}
+        {field("phone", "Phone (10 digits)", { inputMode: "numeric", maxLength: "10" }, "af-phone")}
         {field("line1", "Address line 1", {}, "af-line1")}
         {field("line2", "Address line 2 (optional)", {}, "af-line2")}
         {field("city", "City", {}, "af-city")}
         <div>
-          <label htmlFor="af-state" className="mono-label text-ink-soft">
+          <label htmlFor="af-state" className="text-[13px] font-medium text-ink-secondary">
             State
           </label>
           <select
@@ -879,22 +887,17 @@ function AddressForm({
             value={values.state}
             onChange={set("state")}
             data-testid="af-state"
-            className="mt-1 w-full border-2 border-ink bg-cream px-3 py-2 text-sm"
+            className={inputCls}
           >
             {STATES.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>
         </div>
-        {field(
-          "pin",
-          "PIN code (6 digits)",
-          { inputMode: "numeric", maxLength: "6" },
-          "af-pin",
-        )}
+        {field("pin", "PIN code (6 digits)", { inputMode: "numeric", maxLength: "6" }, "af-pin")}
         {field("label", "Label (Home, Work…)", {}, "af-label")}
       </div>
-      <div className="mt-4 flex justify-end gap-2">
+      <div className="mt-5 flex justify-end gap-2">
         <Button variant="ghost" type="button" onClick={onCancel}>
           Cancel
         </Button>

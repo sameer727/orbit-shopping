@@ -55,7 +55,7 @@ export async function applyCouponFromCouponsPage(page: Page, code: string) {
 
 test("E2E-01: catalogue → manual UPI → success", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("product-count")).toContainText("12 items");
+  await expect(page.getByTestId("product-count")).toContainText("12 products");
   await addProduct(page, "K75 Mechanical Keyboard", "Graphite");
   await gotoCheckout(page);
   await payWithUpiId(page, "demo@upi");
@@ -129,7 +129,7 @@ test("E2E-07: multiple variants of the same product stay separate", async ({ pag
   await addProduct(page, "Pulse Wireless Mouse", "Signal Orange");
   await page.goto("/bag");
   await expect(page.getByTestId("bag-line")).toHaveCount(2);
-  await expect(page.getByTestId("bag-line-count")).toHaveText("2 lines");
+  await expect(page.getByTestId("bag-line-count")).toHaveText("2 items");
   await expect(page.getByTestId("amount-payable")).toHaveText("₹2,598"); // 1299×2, free delivery
 });
 
@@ -230,7 +230,7 @@ test("E2E-18: crossing the free-delivery threshold", async ({ page }) => {
   await addProduct(page, "Core Phone Stand", "Sand"); // +399 → 1098 > 999
   await page.goto("/bag");
   await expect(page.getByTestId("free-delivery-earned")).toBeVisible();
-  await expect(page.getByTestId("delivery-fee")).toHaveText("FREE");
+  await expect(page.getByTestId("delivery-fee")).toHaveText("Free");
 });
 
 test("E2E-19: bag survives a refresh", async ({ page }) => {

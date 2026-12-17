@@ -3,22 +3,24 @@ import { MAX_QTY_PER_LINE } from "@/types";
 
 interface Props {
   quantity: number;
-  onChange: (quantity: number) => void;
-  onRemove?: () => void;
-  compact?: boolean;
   label: string;
+  compact?: boolean;
+  onChange: (quantity: number) => void;
 }
 
-export default function QuantityStepper({ quantity, onChange, compact, label }: Props) {
+export default function QuantityStepper({ quantity, label, compact = false, onChange }: Props) {
   const btn =
-    "flex items-center justify-center border-2 border-ink bg-card text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35";
+    "flex items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
   const size = compact ? "h-8 w-8" : "h-9 w-9";
-
   return (
-    <div className="inline-flex items-center" role="group" aria-label={`Quantity for ${label}`}>
+    <div
+      className={`inline-flex items-center rounded-full border border-border-subtle bg-surface ${
+        compact ? "h-8" : "h-9"
+      }`}
+    >
       <button
         type="button"
-        className={`${btn} ${size} rounded-none`}
+        className={`${btn} ${size}`}
         onClick={() => onChange(quantity - 1)}
         disabled={quantity <= 1}
         aria-label={`Decrease quantity of ${label}`}
@@ -26,14 +28,16 @@ export default function QuantityStepper({ quantity, onChange, compact, label }: 
         <Minus size={14} aria-hidden="true" />
       </button>
       <output
-        className={`flex ${compact ? "h-8 w-10 text-sm" : "h-9 w-12"} items-center justify-center border-2 border-y-ink border-x-0 bg-card font-mono font-bold`}
+        className={`tabular flex items-center justify-center text-center font-semibold ${
+          compact ? "h-8 w-8 text-[13px]" : "h-9 w-9 text-sm"
+        }`}
         aria-label={`Quantity of ${label}`}
       >
         {quantity}
       </output>
       <button
         type="button"
-        className={`${btn} ${size} rounded-none`}
+        className={`${btn} ${size}`}
         onClick={() => onChange(quantity + 1)}
         disabled={quantity >= MAX_QTY_PER_LINE}
         aria-label={`Increase quantity of ${label}`}

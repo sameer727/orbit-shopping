@@ -19,46 +19,39 @@ export default function BagLine({ productId, variantId, product, variant, quanti
   const removeItem = useShoppingStore((s) => s.removeItem);
   const changeVariant = useShoppingStore((s) => s.changeVariant);
   const [swapOpen, setSwapOpen] = useState(false);
-  const [justRemoved, setJustRemoved] = useState(false);
 
   return (
-    <li
-      className="flex gap-4 border-b border-ink/15 py-4 last:border-b-0"
-      data-testid="bag-line"
-      aria-live={justRemoved ? "polite" : undefined}
-    >
+    <li className="flex gap-4 py-5 first:pt-0" data-testid="bag-line">
       <img
         src={product.image}
         alt={product.imageAlt}
         width={160}
-        height={200}
+        height={160}
         loading="lazy"
-        className="h-24 w-20 shrink-0 border-2 border-ink object-cover"
+        className="h-24 w-24 shrink-0 rounded-xl border border-border-subtle object-cover sm:h-28 sm:w-28"
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="mono-label text-ink-soft">{product.brand}</p>
-            <h3 className="truncate font-display text-sm font-bold tracking-tight sm:text-base">
-              {product.name}
-            </h3>
-            <p className="mt-0.5 text-sm text-ink-soft">
+            <p className="text-[12px] font-medium tracking-wide text-ink-muted uppercase">
+              {product.brand}
+            </p>
+            <h3 className="mt-0.5 text-[15px] leading-snug font-semibold">{product.name}</h3>
+            <p className="mt-0.5 text-[13px] text-ink-secondary">
               Colour: <span className="font-medium text-ink">{variant.name}</span>
             </p>
           </div>
           <p className="shrink-0 text-right">
-            <span className="font-display font-bold">
-              {formatINR(product.price * quantity)}
-            </span>
+            <span className="tabular font-semibold">{formatINR(product.price * quantity)}</span>
             {quantity > 1 && (
-              <span className="mono-label block text-ink-soft">
+              <span className="tabular block text-[12px] text-ink-muted">
                 {formatINR(product.price)} each
               </span>
             )}
           </p>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
           <QuantityStepper
             quantity={quantity}
             label={`${product.name} (${variant.name})`}
@@ -67,17 +60,14 @@ export default function BagLine({ productId, variantId, product, variant, quanti
           />
           <button
             onClick={() => setSwapOpen(true)}
-            className="mono-label border-2 border-ink bg-card px-2.5 py-1.5 hover:bg-sand"
+            className="text-[13px] font-medium text-ink-secondary underline-offset-2 transition-colors hover:text-ink hover:underline"
             data-testid={`change-variant-${productId}-${variantId}`}
           >
             Change colour
           </button>
           <button
-            onClick={() => {
-              setJustRemoved(true);
-              removeItem(productId, variantId);
-            }}
-            className="mono-label flex items-center gap-1 border-2 border-error/50 px-2.5 py-1.5 text-error-ink hover:bg-error/10"
+            onClick={() => removeItem(productId, variantId)}
+            className="ml-auto flex items-center gap-1 text-[13px] font-medium text-ink-muted transition-colors hover:text-error-ink"
             aria-label={`Remove ${product.name} (${variant.name}) from bag`}
             data-testid={`remove-${productId}-${variantId}`}
           >
@@ -104,24 +94,24 @@ export default function BagLine({ productId, variantId, product, variant, quanti
                   setSwapOpen(false);
                 }}
                 aria-pressed={same}
-                className={`flex items-center gap-2 border-2 px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${
                   same
-                    ? "cursor-not-allowed border-ink/25 opacity-40"
-                    : "border-ink hover:bg-sand"
+                    ? "cursor-not-allowed border-border-subtle bg-surface-muted text-ink-muted"
+                    : "border-border-strong bg-surface hover:border-ink"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="inline-block h-4 w-4 border border-ink/40"
+                  className="h-4 w-4 rounded-full border border-ink/15"
                   style={{ background: v.color }}
                 />
                 {v.name}
-                {same && <span className="mono-label">current</span>}
+                {same && <span className="text-[11px] font-medium">current</span>}
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-ink-soft">
+        <p className="mt-3 text-sm text-ink-secondary">
           If the chosen colour is already in your bag, quantities merge (up to 10).
         </p>
       </Modal>

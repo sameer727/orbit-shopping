@@ -5,8 +5,6 @@ interface Props {
   totals: Totals;
   appliedCouponCode: string | null;
   onRemoveCoupon?: () => void;
-  /** checkout page keeps this compact inside the summary panel */
-  compact?: boolean;
   showSavings?: boolean;
 }
 
@@ -17,12 +15,13 @@ export default function PriceSummary({
   onRemoveCoupon,
   showSavings = true,
 }: Props) {
-  const rows: { label: string; value: string; emphasis?: boolean; id?: string }[] = [
+  const rows: { label: string; value: string; id?: string; accent?: boolean }[] = [
     { label: "Total MRP", value: formatINR(totals.totalMrp), id: "total-mrp" },
     {
       label: "Product discount",
       value: `− ${formatINR(totals.productDiscount)}`,
       id: "product-discount",
+      accent: true,
     },
   ];
 
@@ -31,55 +30,55 @@ export default function PriceSummary({
       label: `Coupon ${appliedCouponCode}`,
       value: `− ${formatINR(totals.couponDiscount)}`,
       id: "coupon-discount",
+      accent: true,
     });
   }
 
   rows.push({
     label: totals.freeDelivery ? "Delivery" : "Delivery fee",
-    value: totals.freeDelivery ? "FREE" : formatINR(totals.deliveryFee),
+    value: totals.freeDelivery ? "Free" : formatINR(totals.deliveryFee),
     id: "delivery-fee",
+    accent: totals.freeDelivery,
   });
 
   return (
-    <div className="border-2 border-ink bg-card" data-testid="price-summary">
-      <h2 className="border-b border-ink/15 px-4 py-3 font-display text-base font-bold tracking-tight">
-        Price details
-      </h2>
-      <dl className="space-y-2 px-4 py-3 text-sm">
+    <div className="rounded-card border border-border-subtle bg-surface" data-testid="price-summary">
+      <h2 className="px-5 pt-4 pb-1 text-base font-semibold tracking-tight">Price details</h2>
+      <dl className="space-y-2.5 px-5 py-3 text-sm">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-3">
-            <dt className="text-ink-soft">{row.label}</dt>
-            <dd className="font-mono font-medium" data-testid={row.id}>
+            <dt className="text-ink-secondary">{row.label}</dt>
+            <dd
+              className={`tabular font-medium ${row.accent ? "text-success-ink" : "text-ink"}`}
+              data-testid={row.id}
+            >
               {row.value}
             </dd>
           </div>
         ))}
         {showSavings && totals.totalSavings > 0 && (
-          <div className="flex items-center justify-between gap-3 border-t border-dashed border-ink/30 pt-2">
-            <dt className="font-medium text-success">You save</dt>
-            <dd className="font-mono font-bold text-success" data-testid="total-savings">
+          <div className="flex items-center justify-between gap-3 border-t border-dashed border-border-subtle pt-2.5">
+            <dt className="font-medium text-success-ink">You save</dt>
+            <dd className="tabular font-semibold text-success-ink" data-testid="total-savings">
               {formatINR(totals.totalSavings)}
             </dd>
           </div>
         )}
-        <div className="flex items-center justify-between gap-3 border-t-2 border-ink pt-3">
-          <dt className="font-display text-base font-bold">Amount payable</dt>
-          <dd
-            className="font-display text-lg font-bold tracking-tight"
-            data-testid="amount-payable"
-          >
+        <div className="flex items-center justify-between gap-3 border-t border-border-subtle pt-3">
+          <dt className="text-[15px] font-semibold">Amount payable</dt>
+          <dd className="tabular text-xl font-bold tracking-tight" data-testid="amount-payable">
             {formatINR(totals.payable)}
           </dd>
         </div>
       </dl>
       {appliedCouponCode && onRemoveCoupon && (
-        <div className="flex items-center justify-between gap-2 border-t border-ink/15 bg-sand/60 px-4 py-2">
-          <p className="mono-label text-ink-soft">
-            <span className="font-bold text-ink">{appliedCouponCode}</span> applied
+        <div className="flex items-center justify-between gap-2 rounded-b-card border-t border-border-subtle bg-surface-muted px-5 py-2.5 text-sm">
+          <p className="text-ink-secondary">
+            <span className="code-label font-semibold text-ink">{appliedCouponCode}</span> applied
           </p>
           <button
             onClick={onRemoveCoupon}
-            className="mono-label border-b border-ink pb-px hover:text-orange-ink"
+            className="font-medium text-accent-ink underline-offset-2 hover:underline"
             data-testid="remove-coupon"
           >
             Remove
