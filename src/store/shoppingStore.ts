@@ -309,11 +309,6 @@ export const useShoppingStore = create<ShoppingState>()(
   ),
 );
 
-/** Convenience selectors */
+/** Convenience selector: total physical item count for the header badge. */
 export const bagCount = (items: CartItem[]): number =>
   items.reduce((sum, item) => sum + item.quantity, 0);
-
-export const allAddresses = (state: { customAddresses: Address[] }): Address[] => [
-  ...ADDRESSES,
-  ...state.customAddresses,
-];

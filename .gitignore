@@ -7,3 +7,5 @@ docs/screenshots/
 docs/demo/
 *.local
 .DS_Store
+
+.vercel

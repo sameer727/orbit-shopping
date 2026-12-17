@@ -9,7 +9,7 @@ correct on every screen.
 
 ## Live deployment
 
-Deployed on Vercel: **https://orbit-commerce-liard.vercel.app** (see `docs/SUBMISSION.md`
+Deployed on Vercel: **https://orbit-shopping-dusky.vercel.app** (see `docs/SUBMISSION.md`
 for the verified URL — updated at submission time if the host differs).
 
 Every route is directly navigable (`/`, `/bag`, `/coupons`, `/checkout`, `/success`) and
