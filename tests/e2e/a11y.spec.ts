@@ -8,6 +8,9 @@ import { expect, test } from "@playwright/test";
  */
 
 async function scan(page: import("@playwright/test").Page) {
+  // Motion animations change computed colours mid-flight; honour the reduced-motion
+  // preference (our CSS collapses all animation) so the scan is deterministic.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
