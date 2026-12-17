@@ -9,6 +9,16 @@ export default defineConfig({
   resolve: {
     alias: { "@": path.resolve(path.dirname(fileURLToPath(import.meta.url)), "src") },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          motion: ["motion"],
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: "jsdom",
