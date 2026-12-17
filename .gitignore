@@ -9,3 +9,4 @@ docs/screenshots/tmp/
 .DS_Store
 
 .vercel
+docs/demo/page@*.webm
