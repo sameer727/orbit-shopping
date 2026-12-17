@@ -54,7 +54,7 @@ export default function VariantSheet({ product, open, onClose }: Props) {
           alt={product.imageAlt}
           width={160}
           height={160}
-          className="h-24 w-24 shrink-0 rounded-xl border border-border-subtle object-cover"
+          className="h-24 w-24 shrink-0 rounded-[4px] border border-border-subtle bg-surface-muted object-cover"
         />
         <div className="min-w-0 pt-1">
           <PriceBlock mrp={product.mrp} price={product.price} />
@@ -80,15 +80,17 @@ export default function VariantSheet({ product, open, onClose }: Props) {
                 }}
                 aria-pressed={active}
                 data-testid={`variant-${v.id}`}
-                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-all duration-150 ${
+                className={`flex items-center gap-2 rounded-[4px] border px-3.5 py-2 text-sm font-medium transition-all duration-150 ${
                   active
-                    ? "border-ink bg-ink text-white"
-                    : "border-border-strong bg-surface text-ink hover:border-ink"
+                    ? "border-accent bg-accent text-canvas font-semibold"
+                    : "border-border-strong bg-surface-elevated text-ink hover:border-ink"
                 } ${!v.inStock ? "cursor-not-allowed opacity-40" : ""}`}
               >
                 <span
                   aria-hidden="true"
-                  className="h-4 w-4 rounded-full border border-ink/15"
+                  className={`h-4 w-4 rounded-full border ${
+                    active ? "border-canvas ring-2 ring-canvas/40" : "border-white/25"
+                  }`}
                   style={{ background: v.color }}
                 />
                 {v.name}
@@ -99,7 +101,11 @@ export default function VariantSheet({ product, open, onClose }: Props) {
         </div>
       </fieldset>
       {error && (
-        <p id="variant-error" role="alert" className="mt-2.5 text-sm font-medium text-error-ink">
+        <p
+          id="variant-error"
+          role="alert"
+          className="mt-2.5 text-sm font-medium text-error-ink"
+        >
           Choose a colour before adding to bag.
         </p>
       )}

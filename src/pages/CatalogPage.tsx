@@ -1,10 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDownUp, PackageOpen, Search, X, ArrowRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDownUp, ArrowDown, PackageOpen, Search, X } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { CATEGORIES, PRODUCTS, discountPercent } from "@/data/products";
 import type { Product } from "@/types/product";
 import ProductCard from "@/components/product/ProductCard";
 import VariantSheet from "@/components/product/VariantSheet";
+import OrbitalMark from "@/components/motion/OrbitalMark";
 import Button from "@/components/ui/Button";
+import { DURATION, EASE_EXPO, SPRING_CRISP } from "@/motion/tokens";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "discount";
 type FilterKey = "all" | (typeof CATEGORIES)[number]["id"];
@@ -25,13 +28,34 @@ export default function CatalogPage() {
   const [sort, setSort] = useState<SortKey>("featured");
   const [query, setQuery] = useState("");
   const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
+  const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
+  const reduceMotion = useReducedMotion();
+
+  const spotlightRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: spotlightRef,
+    offset: ["start end", "end start"],
+  });
+  const spotlightTextX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduceMotion ? [0, 0] : [-24, 24],
+  );
+  const spotlightImgY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    reduceMotion ? [0, 0] : [18, -18],
+  );
+
+  const flagship = PRODUCTS.find((p) => p.id === "halo-anc-headphones") ?? PRODUCTS[0]!;
+  const keyboard = PRODUCTS.find((p) => p.id === "k75-mechanical-keyboard") ?? PRODUCTS[0]!;
 
   useEffect(() => {
     if (!hasLoadedOnce) {
       const t = window.setTimeout(() => {
         hasLoadedOnce = true;
         setLoading(false);
-      }, 550);
+      }, 450);
       return () => window.clearTimeout(t);
     }
   }, []);
@@ -63,56 +87,187 @@ export default function CatalogPage() {
 
   const filtered = filter !== "all" || query.trim() !== "" || sort !== "featured";
 
+  const handleHeroPointer = (e: React.PointerEvent<HTMLElement>) => {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    setHeroTilt({ x: nx * 18, y: ny * 14 });
+  };
+
   return (
     <div className="pt-4 sm:pt-6">
-      {/* ── Editorial hero: split type + lifestyle image, compact ── */}
+      {/* ── V3 Sculptural Exhibition Hero ── */}
       <section
         aria-label="Featured collection"
-        className="mb-10 grid items-center gap-6 overflow-hidden rounded-2xl bg-surface shadow-card sm:mb-14 lg:grid-cols-[1.05fr_1fr]"
+        onPointerMove={handleHeroPointer}
+        onPointerLeave={() => setHeroTilt({ x: 0, y: 0 })}
+        className="relative mb-12 overflow-hidden rounded-card border border-border-subtle bg-night px-5 py-8 shadow-elevated sm:mb-16 sm:px-10 sm:py-12 lg:min-h-[540px]"
       >
-        <div className="px-6 py-8 sm:px-10 sm:py-10">
-          <p className="rise-in mb-3 flex items-center gap-2 text-[12.5px] font-medium tracking-wide text-accent-ink">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-            The Everyday Setup — new season
+        {/* Subtle radial accent glow */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 right-1/4 h-96 w-96 rounded-full bg-accent/15 blur-[110px]"
+        />
+
+        {/* Top technical telemetry bar */}
+        <motion.div
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.component, ease: EASE_EXPO }}
+          className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4"
+        >
+          <p className="code-label flex items-center gap-2 text-accent-ink">
+            <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+            ORBIT EXHIBITION // SEASON 03
           </p>
-          <h1 className="rise-in-2 font-display text-4xl leading-[1.04] font-bold tracking-tight text-ink sm:text-5xl">
-            Upgrade your everyday.
-          </h1>
-          <p className="rise-in-2 mt-3 max-w-md text-[15px] leading-relaxed text-ink-secondary">
-            Considered technology for the spaces you work, create and live in — keyboards,
-            audio and desk tools with nothing extra.
-          </p>
-          <div className="rise-in-3 mt-6">
-            <a
-              href="#collection"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-night"
+          <p className="code-label text-ink-muted">HALO ANC · 40MM TITANIUM · 42H</p>
+        </motion.div>
+
+        {/* Layered sculptural composition: oversized type behind floating product + orbital trajectory */}
+        <div className="relative mt-6 grid items-center gap-8 lg:mt-4 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative z-10">
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.08 }}
+              className="font-display text-[clamp(2.85rem,7.8vw,6.2rem)] leading-[0.88] font-bold tracking-[-0.045em] text-ink uppercase"
             >
-              Explore the collection <ArrowRight size={16} aria-hidden="true" />
-            </a>
+              Objects
+              <span className="block text-accent">in Motion.</span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION.component, ease: EASE_EXPO, delay: 0.22 }}
+              className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-secondary sm:text-base"
+            >
+              Precision-machined audio, tactile keyboards, and modular desk instruments built
+              for the space you create in.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATION.component, ease: EASE_EXPO, delay: 0.32 }}
+              className="mt-7 flex flex-wrap items-center gap-3"
+            >
+              <Button variant="accent" size="lg" onClick={() => setSheetProduct(flagship)}>
+                Shop Halo ANC — ₹4,999
+              </Button>
+              <a
+                href="#collection"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-border-strong bg-surface/80 px-5 py-3.5 font-display text-[15px] font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-elevated"
+              >
+                Explore 12 objects <ArrowDown size={15} aria-hidden="true" />
+              </a>
+            </motion.div>
           </div>
-        </div>
-        <div className="relative h-44 self-stretch sm:h-56 lg:h-auto lg:min-h-[320px]">
-          <img
-            src="/products/hero-workspace.webp"
-            alt="A styled desk with a compact mechanical keyboard, wireless mouse, laptop stand and slim desk lamp"
-            width={1600}
-            height={900}
-            fetchPriority="high"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+
+          {/* Right sculptural stage: OrbitalMark + pointer-responsive floating headphones */}
+          <div className="relative flex min-h-[280px] items-center justify-center sm:min-h-[360px] lg:min-h-[400px]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.88 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.18 }}
+              className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink"
+            >
+              <OrbitalMark
+                size={380}
+                className="h-[290px] w-[290px] sm:h-[380px] sm:w-[380px]"
+              />
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20, rotate: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.14 }}
+              style={
+                reduceMotion
+                  ? undefined
+                  : {
+                      transform: `translate3d(${heroTilt.x}px, ${heroTilt.y}px, 0)`,
+                      transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
+                    }
+              }
+              className="relative z-10 w-[240px] sm:w-[310px] lg:w-[350px]"
+            >
+              <img
+                src="/products/hero-orbit-v3.webp"
+                alt="Halo ANC wireless over-ear headphones in matte obsidian with signal orange hinge ring"
+                width={1200}
+                height={1200}
+                fetchPriority="high"
+                className="h-auto w-full rounded-full object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.85)]"
+              />
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ── Collection toolbar ── */}
+      {/* ── Scroll-Driven Editorial Spotlight ── */}
+      <section
+        ref={spotlightRef}
+        aria-label="Design spotlight"
+        className="mb-12 overflow-hidden rounded-card border border-border-subtle bg-surface px-5 py-7 sm:mb-16 sm:px-8 sm:py-9"
+      >
+        <div className="grid items-center gap-6 md:grid-cols-[1.2fr_0.8fr]">
+          <motion.div style={{ x: spotlightTextX }}>
+            <p className="code-label text-accent-ink">SPOTLIGHT // DESK ARCHITECTURE</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight font-bold tracking-tight text-ink sm:text-3xl">
+              {keyboard.name} — Gasket-mounted aluminium, zero flex.
+            </h2>
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">
+              {keyboard.description} Built to anchor the desk with quiet acoustic precision.
+            </p>
+            <div className="mt-4 flex items-center gap-4">
+              <Button variant="ghost" size="sm" onClick={() => setSheetProduct(keyboard)}>
+                Select colour · ₹4,499
+              </Button>
+              <span className="code-label text-ink-muted">4 FINISHES AVAILABLE</span>
+            </div>
+          </motion.div>
+          <motion.div
+            style={{ y: spotlightImgY }}
+            className="overflow-hidden rounded-[4px] border border-border-subtle bg-surface-muted"
+          >
+            <img
+              src={keyboard.image}
+              alt={keyboard.imageAlt}
+              width={800}
+              height={500}
+              loading="lazy"
+              className="aspect-[16/10] w-full object-cover"
+            />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── Collection Heading & Animated Filter Toolbar ── */}
       <div id="collection" className="scroll-mt-24">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-2xl font-semibold tracking-tight">The collection</h2>
-          <p className="text-sm text-ink-muted" aria-live="polite" data-testid="product-count">
-            {loading ? "Loading…" : `${visible.length} ${visible.length === 1 ? "product" : "products"}`}
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border-subtle pb-4">
+          <div>
+            <p className="code-label text-ink-muted">CATALOGUE INDEX</p>
+            <h2 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              THE EVERYDAY COLLECTION
+            </h2>
+          </div>
+          <p
+            className="code-label rounded-[3px] border border-border-subtle bg-surface px-2.5 py-1 text-ink-secondary"
+            aria-live="polite"
+            data-testid="product-count"
+          >
+            {loading
+              ? "LOADING…"
+              : `${visible.length} ${visible.length === 1 ? "product" : "products"}`}
           </p>
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center" data-testid="catalog-toolbar">
+        <div
+          className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center"
+          data-testid="catalog-toolbar"
+        >
           <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             {(["all", ...CATEGORIES.map((c) => c.id)] as FilterKey[]).map((id) => {
               const label = id === "all" ? "All" : CATEGORIES.find((c) => c.id === id)!.label;
@@ -122,13 +277,20 @@ export default function CatalogPage() {
                   key={id}
                   onClick={() => setFilter(id)}
                   aria-pressed={active}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors duration-150 ${
+                  className={`relative shrink-0 rounded-[4px] border px-4 py-2 text-[13px] font-semibold transition-colors duration-150 ${
                     active
-                      ? "border-ink bg-ink text-white"
-                      : "border-border-subtle bg-surface text-ink-secondary hover:border-ink hover:text-ink"
+                      ? "border-accent text-canvas"
+                      : "border-border-subtle bg-surface text-ink-secondary hover:border-border-strong hover:text-ink"
                   }`}
                 >
-                  {label}
+                  {active && (
+                    <motion.span
+                      layoutId="catalog-filter-pill"
+                      transition={SPRING_CRISP}
+                      className="absolute inset-0 -z-0 rounded-[3px] bg-accent"
+                    />
+                  )}
+                  <span className="relative z-10">{label}</span>
                 </button>
               );
             })}
@@ -148,13 +310,13 @@ export default function CatalogPage() {
                 placeholder="Search gear"
                 aria-label="Search products"
                 data-testid="catalog-search"
-                className="w-full rounded-full border border-border-subtle bg-surface py-2 pr-8 pl-9 text-sm placeholder:text-ink-muted focus:border-ink"
+                className="w-full rounded-[4px] border border-border-subtle bg-surface py-2 pr-8 pl-9 text-sm text-ink placeholder:text-ink-muted focus:border-accent"
               />
               {query && (
                 <button
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full p-1 text-ink-muted hover:text-ink"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1 text-ink-muted hover:text-ink"
                 >
                   <X size={13} aria-hidden="true" />
                 </button>
@@ -171,7 +333,7 @@ export default function CatalogPage() {
                 onChange={(e) => setSort(e.target.value as SortKey)}
                 aria-label="Sort products"
                 data-testid="catalog-sort"
-                className="appearance-none rounded-full border border-border-subtle bg-surface py-2 pr-8 pl-8 text-[13px] text-ink focus:border-ink"
+                className="appearance-none rounded-[4px] border border-border-subtle bg-surface py-2 pr-8 pl-8 text-[13px] text-ink focus:border-accent"
               >
                 {SORTS.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -201,12 +363,22 @@ export default function CatalogPage() {
       {loading ? (
         <SkeletonGrid />
       ) : visible.length === 0 ? (
-        <EmptyResults onClear={() => { setQuery(""); setFilter("all"); }} />
+        <EmptyResults
+          onClear={() => {
+            setQuery("");
+            setFilter("all");
+          }}
+        />
       ) : (
         <ul className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((p) => (
-            <li key={p.id}>
-              <ProductCard product={p} onAdd={setSheetProduct} />
+          {visible.map((p, idx) => (
+            <li key={p.id} className={idx === 0 && !filtered ? "col-span-2 lg:col-span-2" : ""}>
+              <ProductCard
+                product={p}
+                index={idx}
+                featured={idx === 0 && !filtered}
+                onAdd={setSheetProduct}
+              />
             </li>
           ))}
         </ul>
@@ -229,13 +401,17 @@ function SkeletonGrid() {
       data-testid="catalog-skeleton"
     >
       {Array.from({ length: 8 }, (_, i) => (
-        <li key={i} className="rounded-card bg-surface shadow-card" aria-hidden="true">
+        <li
+          key={i}
+          className="rounded-card border border-border-subtle bg-surface shadow-card"
+          aria-hidden="true"
+        >
           <div className="aspect-square animate-pulse rounded-t-card bg-surface-muted" />
           <div className="space-y-2 p-4">
             <div className="h-2 w-14 animate-pulse rounded bg-surface-muted" />
             <div className="h-3.5 w-3/4 animate-pulse rounded bg-surface-muted" />
             <div className="h-3.5 w-1/2 animate-pulse rounded bg-surface-muted" />
-            <div className="h-9 w-full animate-pulse rounded-[10px] bg-surface-muted" />
+            <div className="h-9 w-full animate-pulse rounded-[4px] bg-surface-muted" />
           </div>
         </li>
       ))}
@@ -250,7 +426,9 @@ function EmptyResults({ onClear }: { onClear: () => void }) {
       data-testid="catalog-empty"
     >
       <PackageOpen size={36} aria-hidden="true" className="text-ink-muted" />
-      <h3 className="text-lg font-semibold tracking-tight">Nothing matches that search</h3>
+      <h3 className="font-display text-lg font-bold tracking-tight">
+        Nothing matches that search
+      </h3>
       <p className="max-w-sm text-sm text-ink-secondary">
         Try a different term, or clear your filters to see the full collection.
       </p>

@@ -42,7 +42,10 @@ export default function PriceSummary({
   });
 
   return (
-    <div className="rounded-card border border-border-subtle bg-surface" data-testid="price-summary">
+    <div
+      className="rounded-card border border-border-subtle bg-surface"
+      data-testid="price-summary"
+    >
       <h2 className="px-5 pt-4 pb-1 text-base font-semibold tracking-tight">Price details</h2>
       <dl className="space-y-2.5 px-5 py-3 text-sm">
         {rows.map((row) => (
@@ -74,7 +77,8 @@ export default function PriceSummary({
       {appliedCouponCode && onRemoveCoupon && (
         <div className="flex items-center justify-between gap-2 rounded-b-card border-t border-border-subtle bg-surface-muted px-5 py-2.5 text-sm">
           <p className="text-ink-secondary">
-            <span className="code-label font-semibold text-ink">{appliedCouponCode}</span> applied
+            <span className="code-label font-semibold text-ink">{appliedCouponCode}</span>{" "}
+            applied
           </p>
           <button
             onClick={onRemoveCoupon}

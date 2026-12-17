@@ -24,36 +24,55 @@ export default function SuccessPage() {
     <div className="pt-6 sm:pt-10" data-testid="success-page">
       <div className="mx-auto max-w-2xl">
         <div className="overflow-hidden rounded-card border border-border-subtle bg-surface shadow-card">
-          {/* success moment: drawn check inside the orbit mark */}
+          {/* signature ORBIT success moment: converging orbital paths resolving into checkmark */}
           <div className="flex flex-col items-center px-4 pt-10 pb-6 text-center sm:px-10">
             <motion.div
-              initial={{ scale: 0.75, opacity: 0 }}
+              initial={{ scale: 0.72, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 20 }}
               aria-hidden="true"
-              className="relative flex h-24 w-24 items-center justify-center"
+              className="relative flex h-28 w-28 items-center justify-center"
             >
-              <svg viewBox="0 0 96 96" className="absolute inset-0 h-full w-full">
-                <circle cx="48" cy="48" r="34" fill="#18794E" opacity="0.1" />
-                <ellipse
-                  cx="48"
-                  cy="48"
-                  rx="46"
-                  ry="16"
+              <svg
+                viewBox="0 0 112 112"
+                className="orbit-spin-slow absolute inset-0 h-full w-full"
+              >
+                <circle
+                  cx="56"
+                  cy="56"
+                  r="50"
                   fill="none"
-                  stroke="#FF4D24"
-                  strokeWidth="2"
-                  transform="rotate(-24 48 48)"
+                  stroke="#F5F2EB"
+                  strokeOpacity="0.16"
+                  strokeWidth="1"
+                  strokeDasharray="4 6"
+                />
+                <circle cx="56" cy="6" r="3.5" fill="#FF542E" />
+              </svg>
+              <svg
+                viewBox="0 0 112 112"
+                className="orbit-spin-reverse absolute inset-0 h-full w-full"
+              >
+                <ellipse
+                  cx="56"
+                  cy="56"
+                  rx="48"
+                  ry="20"
+                  fill="none"
+                  stroke="#FF542E"
+                  strokeOpacity="0.7"
+                  strokeWidth="1.5"
+                  transform="rotate(-24 56 56)"
                 />
               </svg>
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-success">
+              <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-success shadow-[0_0_28px_-4px_rgb(34_197_94/0.6)]">
                 <svg viewBox="0 0 24 24" className="h-7 w-7">
                   <path
                     className="check-draw"
                     d="M5 13l4 4L19 7"
                     fill="none"
-                    stroke="#fff"
-                    strokeWidth="2.6"
+                    stroke="#0D0E12"
+                    strokeWidth="2.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -61,13 +80,19 @@ export default function SuccessPage() {
               </span>
             </motion.div>
 
-            <p className="mt-5 text-[13px] font-semibold tracking-wide text-success-ink uppercase" role="status">
+            <p
+              className="code-label mt-5 font-semibold tracking-wide text-success-ink uppercase"
+              role="status"
+            >
               {order.codAmountDue ? "Order confirmed" : "Payment successful"}
             </p>
-            <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {order.codAmountDue ? "Order confirmed!" : "Order placed!"}
             </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-ink-secondary" data-testid="success-payment-line">
+            <p
+              className="mt-2 max-w-md text-sm leading-relaxed text-ink-secondary"
+              data-testid="success-payment-line"
+            >
               {order.codAmountDue ? (
                 <>
                   Pay <strong className="text-ink">{formatINR(order.totals.payable)}</strong> in
@@ -75,9 +100,10 @@ export default function SuccessPage() {
                 </>
               ) : (
                 <>
-                  We received <strong className="text-ink">{formatINR(order.totals.payable)}</strong>{" "}
-                  via {order.paymentLabel}. A confirmation would land in your inbox — if this
-                  store were real.
+                  We received{" "}
+                  <strong className="text-ink">{formatINR(order.totals.payable)}</strong> via{" "}
+                  {order.paymentLabel}. A confirmation would land in your inbox — if this store
+                  were real.
                 </>
               )}
             </p>
@@ -112,7 +138,9 @@ export default function SuccessPage() {
               <Truck size={16} aria-hidden="true" />
               <span>
                 Estimated delivery by{" "}
-                <strong data-testid="delivery-date">{formatOrderDate(order.estimatedDelivery)}</strong>
+                <strong data-testid="delivery-date">
+                  {formatOrderDate(order.estimatedDelivery)}
+                </strong>
               </span>
             </div>
           </div>
@@ -146,7 +174,9 @@ export default function SuccessPage() {
                     {item.brand} · {item.variant} · qty {item.quantity}
                   </p>
                 </div>
-                <p className="tabular text-sm font-medium">{formatINR(item.price * item.quantity)}</p>
+                <p className="tabular text-sm font-medium">
+                  {formatINR(item.price * item.quantity)}
+                </p>
               </li>
             ))}
           </ul>
@@ -156,7 +186,7 @@ export default function SuccessPage() {
               to="/"
               onClick={handleContinue}
               data-testid="continue-shopping"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-accent-deep px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgb(214_58_20/0.4)] transition-all duration-150 hover:brightness-105 active:scale-[0.99]"
+              className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-7 py-3.5 font-display text-[15px] font-bold text-canvas shadow-[0_0_24px_-6px_rgb(255_84_46/0.55)] transition-all duration-150 hover:brightness-110 active:scale-[0.99]"
             >
               <Check size={17} aria-hidden="true" /> Continue shopping
             </Link>
@@ -176,7 +206,9 @@ export default function SuccessPage() {
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="bg-surface p-3.5">
-      <dt className="text-[11px] font-medium tracking-wide text-ink-muted uppercase">{label}</dt>
+      <dt className="text-[11px] font-medium tracking-wide text-ink-muted uppercase">
+        {label}
+      </dt>
       <dd className="mt-0.5">{children}</dd>
     </div>
   );

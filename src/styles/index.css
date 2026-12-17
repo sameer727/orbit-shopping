@@ -3,47 +3,52 @@
 @import "@fontsource-variable/space-grotesk";
 
 @theme {
-  /* surfaces */
-  --color-canvas: #f8f8f6;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f0f0ed;
-  --color-border-subtle: #e5e5e5;
-  --color-border-strong: #d6d6d3;
+  /* V3 Studio Noir & Signal Orange Palette */
+  --color-canvas: #0d0e12;
+  --color-surface: #15171e;
+  --color-surface-elevated: #1d202a;
+  --color-surface-muted: #242834;
+  --color-border-subtle: #272b38;
+  --color-border-strong: #3d4354;
 
-  /* text */
-  --color-ink: #121212;
-  --color-ink-secondary: #52525b;
-  --color-ink-muted: #6b6b70; /* AA on surface-muted (4.66:1 worst case) */
+  /* High-contrast Warm Ivory & Cool Silver text */
+  --color-ink: #f5f2eb;
+  --color-ink-secondary: #b8bcc8;
+  --color-ink-muted: #8e93a4; /* >= 4.7:1 on #15171e and #0d0e12 */
 
-  /* brand */
-  --color-accent: #ff4d24;
-  --color-accent-deep: #d63a14; /* filled controls: 4.7:1 with white text */
-  --color-accent-ink: #b93416; /* accent-toned small text — AA on white & canvas */
-  --color-accent-tint: #fff1ec; /* 12% accent wash for badges */
+  /* Signal Orange kinetic accent */
+  --color-accent: #ff542e;
+  --color-accent-deep: #ff542e; /* paired with dark #0d0e12 text (6.8:1) */
+  --color-accent-ink: #ff7857; /* >= 6.1:1 on #15171e for small text */
+  --color-accent-tint: rgb(255 84 46 / 0.14);
 
-  --color-success: #18794e;
-  --color-success-ink: #146c43;
-  --color-success-tint: #e9f4ee;
-  --color-error: #b42318;
-  --color-error-ink: #9a1d12;
-  --color-error-tint: #fdecea;
+  /* Semantic feedback */
+  --color-success: #22c55e;
+  --color-success-ink: #4ade80;
+  --color-success-tint: rgb(34 197 94 / 0.14);
+  --color-error: #ef4444;
+  --color-error-ink: #fca5a5;
+  --color-error-tint: rgb(239 68 68 / 0.14);
 
-  --color-night: #161618;
+  --color-night: #07080a;
 
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  --radius-control: 10px;
-  --radius-card: 14px;
+  /* Industrial precision geometry — sharp architectural edges */
+  --radius-control: 4px;
+  --radius-card: 6px;
 
-  --shadow-card: 0 1px 2px rgb(18 18 18 / 0.04), 0 8px 24px -12px rgb(18 18 18 / 0.08);
-  --shadow-elevated: 0 2px 6px rgb(18 18 18 / 0.06), 0 24px 48px -16px rgb(18 18 18 / 0.18);
-  --shadow-pop: 0 12px 32px -8px rgb(18 18 18 / 0.22);
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  --shadow-elevated: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 24px 64px -20px rgb(0 0 0 / 0.85);
+  --shadow-pop: 0 0 0 1px rgb(255 84 46 / 0.35), 0 20px 44px -14px rgb(0 0 0 / 0.85);
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
@@ -53,33 +58,62 @@ body {
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   padding-bottom: env(safe-area-inset-bottom);
+  overflow-x: clip;
 }
 
 ::selection {
   background: var(--color-accent);
-  color: #fff;
+  color: #0d0e12;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
-/* small code/metadata type — the only remaining mono usage */
+/* Technical metadata & coupon codes */
 .code-label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
-/* numeric alignment for prices */
+/* Numeric alignment for prices */
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* announcement line in the header */
-.announcement {
-  background: var(--color-surface-muted);
+/* Studio architectural grid background (subtle, non-distracting) */
+.studio-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Ticket perforation notches for Coupons */
+.ticket-notch-l,
+.ticket-notch-r {
+  position: relative;
+}
+.ticket-notch-l::before,
+.ticket-notch-r::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-border-subtle);
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.ticket-notch-l::before {
+  left: -9px;
+}
+.ticket-notch-r::after {
+  right: -9px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,7 +135,7 @@ body {
   scrollbar-width: none;
 }
 
-/* success checkmark draw */
+/* Success checkmark draw */
 @keyframes draw-check {
   to {
     stroke-dashoffset: 0;
@@ -110,7 +144,7 @@ body {
 .check-draw {
   stroke-dasharray: 80;
   stroke-dashoffset: 80;
-  animation: draw-check 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
+  animation: draw-check 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .check-draw {
@@ -119,30 +153,24 @@ body {
   }
 }
 
-/* soft entrance for hero elements, JS-independent */
-@keyframes rise-in {
+/* Orbital slow rotation for hero & success marks */
+@keyframes orbit-spin {
   from {
-    opacity: 0;
-    transform: translateY(12px);
+    transform: rotate(0deg);
   }
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: rotate(360deg);
   }
 }
-.rise-in {
-  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+.orbit-spin-slow {
+  animation: orbit-spin 28s linear infinite;
 }
-.rise-in-2 {
-  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
-}
-.rise-in-3 {
-  animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+.orbit-spin-reverse {
+  animation: orbit-spin 18s linear infinite reverse;
 }
 @media (prefers-reduced-motion: reduce) {
-  .rise-in,
-  .rise-in-2,
-  .rise-in-3 {
+  .orbit-spin-slow,
+  .orbit-spin-reverse {
     animation: none;
   }
 }
