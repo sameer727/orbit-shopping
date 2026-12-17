@@ -70,6 +70,17 @@ traces/screenshots retained (`test-results/`).
   2. `paymentLabel` never read the UPI ID from its object form, masking the wrong
      handle on the success screen (caught by manual browser verification).
 
+## Post-redesign verification (V2)
+
+After the visual redesign (`redesign/orbit-v2`, merged to main):
+
+- Unit + integration: **79/79**; Playwright: **74/74** (37 per project: 28 journeys + 6 axe
+  scans + responsive/keyboard scenarios) with three real accessibility defects found and
+  fixed during redesign (dimmed coupon surfaces, count-pill contrast, accessible-name
+  mismatch, and white-on-accent at 3.31:1 → deepened accent at 4.7:1)
+- E2E re-run against the live production deployment: **37/37 passing**
+- Lighthouse (redesigned production build): desktop 100/100/100/100 · mobile 91/100/100/92
+
 ## Static checks
 
 - `npm run lint` — ESLint: **0 errors, 0 warnings**

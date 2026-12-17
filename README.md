@@ -181,7 +181,7 @@ Full reasoning in `docs/DESIGN_DECISIONS.md`. Headlines:
   framework-free functions that are trivially unit-testable.
 - **Quiet-precision storefront (V2 redesign)** — warm neutral canvas `#F8F8F6`, white
   surfaces with soft shadows, Inter for UI with Space Grotesk for the wordmark and hero
-  display, one accent (`#FF4D24`) reserved for primary actions and the best-offer moment.
+  display, one accent (`#FF4D24` graphics/tints, `#D63A14` for filled controls so white text passes AA) reserved for primary actions and the best-offer moment.
   Research-informed: see `docs/design-research/`.
 - **Generated studio product photography** — 12 product images + hero composition
   produced with an authorized image-generation tool under a single art direction
