@@ -355,6 +355,7 @@ export default function CheckoutPage() {
                   <button
                     key={id}
                     role="tab"
+                    aria-label={label}
                     aria-selected={active}
                     aria-controls={`panel-${id}`}
                     id={`tab-${id}`}

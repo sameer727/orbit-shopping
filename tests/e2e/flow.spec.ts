@@ -21,10 +21,14 @@ export async function gotoCheckout(page: Page) {
   await expect(page).toHaveURL(/\/checkout/);
 }
 
+export function visiblePayButton(page: Page) {
+  return page.locator('[data-testid="pay-button"]:visible, [data-testid="pay-button-mobile"]:visible');
+}
+
 export async function payWithUpiId(page: Page, upiId: string) {
   await page.getByTestId("upi-id-input").fill(upiId);
-  await expect(page.getByTestId("pay-button")).toBeEnabled();
-  await page.getByTestId("pay-button").click();
+  await expect(visiblePayButton(page)).toBeEnabled();
+  await visiblePayButton(page).click();
 }
 
 export async function expectSuccess(page: Page) {
@@ -39,8 +43,8 @@ export async function payWithCard(page: Page, cardNumber: string) {
   await page.getByTestId("card-expiry-year").fill("29");
   await page.getByTestId("card-cvv").fill("123");
   await page.getByTestId("card-name").fill("Sameer Kumar");
-  await expect(page.getByTestId("pay-button")).toBeEnabled();
-  await page.getByTestId("pay-button").click();
+  await expect(visiblePayButton(page)).toBeEnabled();
+  await visiblePayButton(page).click();
 }
 
 export async function applyCouponFromCouponsPage(page: Page, code: string) {
@@ -65,8 +69,8 @@ test("E2E-02: UPI app option (Google Pay)", async ({ page }) => {
   await addProduct(page, "Pulse Wireless Mouse", "Signal Orange");
   await gotoCheckout(page);
   await page.getByTestId("upi-app-gpay").click();
-  await expect(page.getByTestId("pay-button")).toBeEnabled();
-  await page.getByTestId("pay-button").click();
+  await expect(visiblePayButton(page)).toBeEnabled();
+  await visiblePayButton(page).click();
   await expectSuccess(page);
   await expect(page.getByTestId("order-payment")).toHaveText("UPI · Google Pay");
 });
@@ -86,8 +90,8 @@ test("E2E-04: net banking with a popular bank", async ({ page }) => {
   await gotoCheckout(page);
   await page.getByTestId("tab-netbanking").click();
   await page.getByTestId("bank-hdfc").click();
-  await expect(page.getByTestId("pay-button")).toBeEnabled();
-  await page.getByTestId("pay-button").click();
+  await expect(visiblePayButton(page)).toBeEnabled();
+  await visiblePayButton(page).click();
   await expectSuccess(page);
   await expect(page.getByTestId("order-payment")).toContainText("HDFC Bank");
 });
@@ -98,8 +102,8 @@ test("E2E-05: COD eligible order succeeds and reports amount due", async ({ page
   await addProduct(page, "Core Phone Stand", "Sand"); // subtotal 1098 → free delivery
   await gotoCheckout(page);
   await page.getByTestId("tab-cod").click();
-  await expect(page.getByTestId("pay-button")).toContainText("Place order");
-  await page.getByTestId("pay-button").click();
+  await expect(visiblePayButton(page)).toContainText("Place order");
+  await visiblePayButton(page).click();
   await expectSuccess(page);
   await expect(page.getByTestId("success-payment-line")).toContainText("Pay");
   await expect(page.getByTestId("success-payment-line")).toContainText("in cash");
@@ -371,7 +375,7 @@ test("E2E-26: full flow using keyboard only", async ({ page }) => {
     .toHaveURL(/\/success/, { timeout: 10_000 })
     .catch(async () => {
       // fallback: click via keyboard activation if tab order differs
-      await page.getByTestId("pay-button").focus();
+      await visiblePayButton(page).focus();
       await page.keyboard.press("Enter");
     });
   await expectSuccess(page);

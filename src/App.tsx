@@ -23,20 +23,20 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="flex min-h-dvh flex-col">
-      <Header />
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
-        <Routes>
-          <Route path="/" element={<CatalogPage />} />
-          <Route path="/bag" element={<BagPage />} />
-          <Route path="/coupons" element={<CouponsPage />} />
-          <Route path="/checkout" element={<CheckoutPage />} />
-          <Route path="/success" element={<SuccessPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
+      <div className="flex min-h-dvh flex-col">
+        <Header />
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
+          <Routes>
+            <Route path="/" element={<CatalogPage />} />
+            <Route path="/bag" element={<BagPage />} />
+            <Route path="/coupons" element={<CouponsPage />} />
+            <Route path="/checkout" element={<CheckoutPage />} />
+            <Route path="/success" element={<SuccessPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </MotionConfig>
   );
 }
