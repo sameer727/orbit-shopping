@@ -3,9 +3,12 @@ import type { CouponEvaluation, CouponLookupError } from "@/types";
 import { getCoupon } from "@/data/coupons";
 import { roundToPaise } from "@/domain/money";
 
-/** A coupon is valid through the end of its expiry day (local time). */
+/**
+ * A coupon is valid through the end of its expiry day in Indian time (IST, UTC+5:30) —
+ * explicit, so server/CI timezones can't change who sees an expired coupon.
+ */
 export function isExpired(coupon: Coupon, now: number = Date.now()): boolean {
-  const endOfDay = new Date(`${coupon.expiry}T23:59:59.999`).getTime();
+  const endOfDay = new Date(`${coupon.expiry}T23:59:59.999+05:30`).getTime();
   return now > endOfDay;
 }
 
