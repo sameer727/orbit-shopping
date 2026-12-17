@@ -181,7 +181,7 @@ export default function CheckoutPage() {
         paymentKind: effectiveTab,
         address: selectedAddress,
       });
-      navigate("/success", { replace: true });
+      navigate("/success");
     } catch {
       cancelCheckout();
       setPayError("Payment failed. Nothing was charged — please try again.");
@@ -727,7 +727,7 @@ function BankPicker({
             key={b.id}
             onClick={() => onSelect(b.id)}
             aria-pressed={active}
-            data-testid={`bank-${b.id}`}
+            data-testid={popularOnly ? `bank-${b.id}` : `bankfull-${b.id}`}
             className={`flex flex-col items-center gap-1 border-2 px-2 py-3 transition-colors ${
               active ? "border-ink bg-ink text-cream" : "border-ink/25 hover:border-ink"
             }`}

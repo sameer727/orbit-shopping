@@ -53,7 +53,7 @@ export default function ProductCard({ product, index, onAdd }: Props) {
           type="button"
           onClick={() => onAdd(product)}
           className="mt-3 inline-flex items-center justify-center gap-1.5 border-2 border-ink bg-orange px-3 py-2 font-display text-sm font-bold tracking-tight shadow-hard-sm transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-          aria-label={`Add ${product.name} to bag — choose a colour first`}
+          aria-label={`Add to Bag — ${product.name} (choose a colour)`}
         >
           <Plus size={16} aria-hidden="true" /> Add to Bag
         </button>

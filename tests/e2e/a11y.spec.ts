@@ -1,0 +1,69 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+/**
+ * Automated axe-core scans of every primary screen and key states.
+ * Automated checks are necessary but not sufficient — manual keyboard
+ * checks are recorded separately in docs/TEST_REPORT.md.
+ */
+
+async function scan(page: import("@playwright/test").Page) {
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  return results.violations;
+}
+
+test("catalogue passes axe", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("product-card").first()).toBeVisible();
+  const violations = await scan(page);
+  expect(violations).toEqual([]);
+});
+
+test("bag (with items) passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /K75 Mechanical Keyboard/ }).click();
+  await page.getByTestId("variant-sheet").getByRole("button", { name: "Graphite" }).click();
+  await page.getByTestId("variant-add").click();
+  await page.goto("/bag");
+  const violations = await scan(page);
+  expect(violations).toEqual([]);
+});
+
+test("empty bag passes axe", async ({ page }) => {
+  await page.goto("/bag");
+  await expect(page.getByTestId("bag-empty")).toBeVisible();
+  const violations = await scan(page);
+  expect(violations).toEqual([]);
+});
+
+test("coupons passes axe", async ({ page }) => {
+  await page.goto("/coupons");
+  const violations = await scan(page);
+  expect(violations).toEqual([]);
+});
+
+test("checkout passes axe", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Grid Desk Mat/ }).click();
+  await page.getByTestId("variant-sheet").getByRole("button", { name: "Sand" }).click();
+  await page.getByTestId("variant-add").click();
+  await page.goto("/checkout");
+  const violations = await scan(page);
+  expect(violations).toEqual([]);
+});
+
+test("variant sheet is keyboard-closable with focus restored", async ({ page }) => {
+  await page.goto("/");
+  const addBtn = page.getByRole("button", { name: /Core Phone Stand/ });
+  await addBtn.focus();
+  await page.keyboard.press("Enter");
+  const sheet = page.getByTestId("variant-sheet");
+  await expect(sheet).toBeVisible();
+  // Escape closes
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  // focus returns to the trigger
+  await expect(addBtn).toBeFocused();
+});

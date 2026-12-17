@@ -11,7 +11,7 @@
   --color-orange-ink: #a03310; /* accessible orange for small text on cream/white */
   --color-muted: #d8d7cf;
   --color-card: #ffffff;
-  --color-success: #18794e;
+  --color-success: #146c43; /* text-safe green (AA on tints) */
   --color-error: #b42318;
   --color-error-ink: #9a1d12; /* darker error for small text on cream */
 
