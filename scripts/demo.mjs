@@ -36,9 +36,9 @@ await page.waitForSelector("[data-testid=product-card]");
 await wait(8000);
 
 /* 00:08–00:25 — browse: filter audio, sort by price, search, add K75 */
-await page.getByRole("button", { name: "Audio" }).click();
+await page.getByRole("button", { name: "Audio", exact: true }).click();
 await wait(3000);
-await page.getByRole("button", { name: "All" }).click();
+await page.getByRole("button", { name: "All", exact: true }).click();
 await page.getByTestId("catalog-sort").selectOption("price-asc");
 await wait(3500);
 await page.getByTestId("catalog-sort").selectOption("featured");
