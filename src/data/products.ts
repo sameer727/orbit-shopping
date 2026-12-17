@@ -17,7 +17,7 @@ export const PRODUCTS: Product[] = [
     category: "keyboards",
     description:
       "A 75% hot-swappable board with gasket mount, PBT caps and a volume knob you will fidget with all day.",
-    image: "/products/k75-keyboard.svg",
+    image: "/products/k75-keyboard.webp",
     imageAlt: "Compact 75 percent mechanical keyboard with orange accent keycaps",
     mrp: 5999_00,
     price: 4499_00,
@@ -31,7 +31,7 @@ export const PRODUCTS: Product[] = [
     category: "audio",
     description:
       "Over-ear active noise cancelling headphones with 40 hour battery and a flat, honest tuning.",
-    image: "/products/halo-anc-headphones.svg",
+    image: "/products/halo-anc-headphones.webp",
     imageAlt: "Over-ear headphones with thick cushioned ear cups",
     mrp: 6999_00,
     price: 4999_00,
@@ -45,7 +45,7 @@ export const PRODUCTS: Product[] = [
     category: "desk",
     description:
       "A 58 gram wireless mouse with a 4K sensor, silent switches and PTFE feet that glide like ice.",
-    image: "/products/pulse-mouse.svg",
+    image: "/products/pulse-mouse.webp",
     imageAlt: "Low-profile wireless mouse shown from above",
     mrp: 1999_00,
     price: 1299_00,
@@ -59,7 +59,7 @@ export const PRODUCTS: Product[] = [
     category: "desk",
     description:
       "A stitched-edge desk mat with a subtle coordinate grid, water resistant and machine washable.",
-    image: "/products/grid-desk-mat.svg",
+    image: "/products/grid-desk-mat.webp",
     imageAlt: "Rectangular desk mat with faint grid pattern",
     mrp: 999_00,
     price: 699_00,
@@ -73,7 +73,7 @@ export const PRODUCTS: Product[] = [
     category: "audio",
     description:
       "A palm-sized speaker with a passive bass radiator and 18 hours of playback. Dishwasher-safe sleeve included.",
-    image: "/products/echo-mini-speaker.svg",
+    image: "/products/echo-mini-speaker.webp",
     imageAlt: "Small cylindrical speaker with fabric grille",
     mrp: 2999_00,
     price: 1999_00,
@@ -87,7 +87,7 @@ export const PRODUCTS: Product[] = [
     category: "desk",
     description:
       "A weighted arc lamp with stepless dimming, 2700–5000 K and a magnetic head that aims anywhere.",
-    image: "/products/arc-desk-lamp.svg",
+    image: "/products/arc-desk-lamp.webp",
     imageAlt: "Curved desk lamp arcing over a weighted round base",
     mrp: 2499_00,
     price: 1799_00,
@@ -101,7 +101,7 @@ export const PRODUCTS: Product[] = [
     category: "cables",
     description:
       "Seven ports in a milled aluminium shell: HDMI 4K60, 100 W passthrough, SD UHS-II and three USB-A.",
-    image: "/products/transit-usb-c-hub.svg",
+    image: "/products/transit-usb-c-hub.webp",
     imageAlt: "Aluminium USB-C hub with visible ports",
     mrp: 3499_00,
     price: 2499_00,
@@ -115,7 +115,7 @@ export const PRODUCTS: Product[] = [
     category: "cables",
     description:
       "Three braided USB-C cables (0.3 m, 1 m, 2 m), four magnetic keepers and a travel roll.",
-    image: "/products/loop-cable-kit.svg",
+    image: "/products/loop-cable-kit.webp",
     imageAlt: "Coiled braided USB-C cables in a travel roll",
     mrp: 799_00,
     price: 499_00,
@@ -129,7 +129,7 @@ export const PRODUCTS: Product[] = [
     category: "desk",
     description:
       "A folding aluminium stand with six heights, silicone grippers and a cut-out that clears every webcam.",
-    image: "/products/drift-laptop-stand.svg",
+    image: "/products/drift-laptop-stand.webp",
     imageAlt: "Angled aluminium laptop stand",
     mrp: 1999_00,
     price: 1499_00,
@@ -143,7 +143,7 @@ export const PRODUCTS: Product[] = [
     category: "audio",
     description:
       "True wireless earbuds with adaptive ANC, multipoint pairing and a pocketable pebble case.",
-    image: "/products/sonic-earbuds.svg",
+    image: "/products/sonic-earbuds.webp",
     imageAlt: "Wireless earbuds beside their pebble-shaped charging case",
     mrp: 3999_00,
     price: 2799_00,
@@ -157,7 +157,7 @@ export const PRODUCTS: Product[] = [
     category: "desk",
     description:
       "A hefted zinc phone stand with a 60° viewing angle and a channel for your charging cable.",
-    image: "/products/core-phone-stand.svg",
+    image: "/products/core-phone-stand.webp",
     imageAlt: "Small metal stand holding a phone at an angle",
     mrp: 699_00,
     price: 399_00,
@@ -171,7 +171,7 @@ export const PRODUCTS: Product[] = [
     category: "power",
     description:
       "A 10,000 mAh power bank with 30 W USB-C PD, a built-in short cable and a four-dot fuel gauge.",
-    image: "/products/nova-charger.svg",
+    image: "/products/nova-charger.webp",
     imageAlt: "Slim power bank with four LED charge dots",
     mrp: 2499_00,
     price: 1699_00,

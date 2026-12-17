@@ -14,7 +14,7 @@ const keyboard = getProduct("k75-keyboard")!;
 
 describe("ProductCard", () => {
   it("shows brand, name, struck MRP and derived discount", () => {
-    render(<ProductCard product={keyboard} index={0} onAdd={() => {}} />);
+    render(<ProductCard product={keyboard} onAdd={() => {}} />);
     expect(screen.getByText("Orbit Labs")).toBeInTheDocument();
     expect(screen.getByText("K75 Mechanical Keyboard")).toBeInTheDocument();
     expect(screen.getByText("₹5,999")).toBeInTheDocument(); // struck MRP
@@ -65,7 +65,7 @@ describe("PriceSummary", () => {
     expect(within(summary).getByTestId("total-mrp")).toHaveTextContent("₹7,998");
     expect(within(summary).getByTestId("product-discount")).toHaveTextContent("− ₹2,200");
     expect(within(summary).getByTestId("coupon-discount")).toHaveTextContent("− ₹300");
-    expect(within(summary).getByTestId("delivery-fee")).toHaveTextContent("FREE");
+    expect(within(summary).getByTestId("delivery-fee")).toHaveTextContent("Free");
     expect(within(summary).getByTestId("amount-payable")).toHaveTextContent("₹5,498");
     expect(within(summary).getByTestId("total-savings")).toHaveTextContent("₹2,500");
   });
@@ -74,7 +74,7 @@ describe("PriceSummary", () => {
     const totals = computeTotals(items, null);
     render(<PriceSummary totals={totals} appliedCouponCode={null} />);
     expect(screen.queryByTestId("coupon-discount")).not.toBeInTheDocument();
-    expect(screen.getByTestId("delivery-fee")).toHaveTextContent("FREE");
+    expect(screen.getByTestId("delivery-fee")).toHaveTextContent("Free");
   });
 });
 
@@ -95,7 +95,7 @@ describe("FreeDeliveryMeter", () => {
     );
     render(<FreeDeliveryMeter totals={totals} />);
     expect(screen.getByTestId("free-delivery-earned")).toHaveTextContent(
-      /unlocked free delivery/,
+      /free delivery unlocked/i,
     );
   });
 });

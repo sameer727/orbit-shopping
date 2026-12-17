@@ -1,24 +1,31 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 
-type Variant = "primary" | "accent" | "ghost" | "danger";
+type Variant = "primary" | "accent" | "ghost" | "quiet" | "danger";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   loading?: boolean;
   children: ReactNode;
 }
 
+const base =
+  "inline-flex items-center justify-center gap-2 font-medium rounded-[10px] transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed";
+
 const styles: Record<Variant, string> = {
-  primary:
-    "bg-ink text-cream border-2 border-ink hover:bg-ink-soft disabled:bg-ink/30 disabled:border-ink/30",
+  primary: "bg-ink text-white hover:bg-night disabled:bg-ink/20 disabled:text-white/60",
   accent:
-    "bg-orange text-ink border-2 border-ink hover:brightness-105 disabled:bg-muted disabled:text-ink/40 disabled:border-ink/20",
-  ghost:
-    "bg-transparent text-ink border-2 border-ink hover:bg-sand disabled:border-ink/20 disabled:text-ink/30",
-  danger:
-    "bg-transparent text-error-ink border-2 border-error/60 hover:bg-error/10 disabled:opacity-40",
+    "bg-accent text-white hover:brightness-[1.06] shadow-[0_1px_2px_rgb(255_77_36/0.35)] disabled:bg-ink/10 disabled:text-ink/35 disabled:shadow-none",
+  ghost: "bg-transparent text-ink border border-border-strong hover:border-ink disabled:opacity-40",
+  quiet: "bg-surface-muted text-ink hover:bg-border-subtle disabled:opacity-40",
+  danger: "bg-transparent text-error-ink hover:bg-error-tint disabled:opacity-40",
+};
+
+const sizes = {
+  sm: "px-3 py-1.5 text-[13px]",
+  md: "px-4 py-2.5 text-sm",
+  lg: "px-6 py-3.5 text-[15px]",
 };
 
 export default function Button({
@@ -32,14 +39,12 @@ export default function Button({
 }: Props) {
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 font-display font-bold tracking-tight transition-[filter,background-color,transform,box-shadow] active:translate-x-[1px] active:translate-y-[1px] disabled:cursor-not-allowed disabled:shadow-none ${
-        size === "lg" ? "px-6 py-3 text-base" : "px-4 py-2 text-sm"
-      } ${styles[variant]} ${className}`}
+      className={`${base} ${sizes[size]} ${styles[variant]} ${className}`}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
     >
-      {loading && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+      {loading && <Loader2 size={17} className="animate-spin" aria-hidden="true" />}
       {children}
     </button>
   );

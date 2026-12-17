@@ -5,57 +5,65 @@ import PriceBlock from "@/components/ui/PriceBlock";
 
 interface Props {
   product: Product;
-  index: number;
   onAdd: (product: Product) => void;
 }
 
-export default function ProductCard({ product, index, onAdd }: Props) {
+export default function ProductCard({ product, onAdd }: Props) {
   const [imgError, setImgError] = useState(false);
+  const primary = product.variants[0];
+
   return (
     <article
-      className="group relative flex flex-col border-2 border-ink bg-card transition-shadow hover:shadow-hard"
+      className="group relative flex flex-col rounded-card bg-surface shadow-card transition-shadow duration-200 hover:shadow-pop"
       data-testid="product-card"
     >
-      <div className="relative overflow-hidden border-b-2 border-ink bg-sand">
+      <div className="relative overflow-hidden rounded-t-card bg-surface-muted">
         {imgError ? (
-          <div className="flex aspect-4/5 items-center justify-center">
-            <span className="mono-label text-ink-soft">Image unavailable</span>
+          <div className="flex aspect-square items-center justify-center">
+            <span className="text-sm text-ink-muted">Image unavailable</span>
           </div>
         ) : (
           <img
             src={product.image}
             alt={product.imageAlt}
             width={800}
-            height={1000}
+            height={800}
             loading="lazy"
-            className="aspect-4/5 w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
             onError={() => setImgError(true)}
           />
         )}
-        <span className="mono-label absolute left-3 top-3 bg-cream px-1.5 py-0.5 font-bold">
-          P/{String(index + 1).padStart(2, "0")}
-        </span>
-        <span className="mono-label absolute right-3 top-3 hidden bg-ink px-1.5 py-0.5 text-cream sm:block">
-          {product.sku}
-        </span>
+        {primary && (
+          <span
+            aria-hidden="true"
+            className="absolute right-3 bottom-3 flex gap-1 rounded-full bg-surface/90 px-2 py-1 shadow-sm backdrop-blur-sm"
+          >
+            {product.variants.slice(0, 4).map((v) => (
+              <span
+                key={v.id}
+                className="h-3 w-3 rounded-full border border-ink/10"
+                style={{ background: v.color }}
+              />
+            ))}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-1 p-4">
-        <p className="mono-label text-ink-soft">{product.brand}</p>
-        <h3 className="font-display text-base font-bold leading-snug tracking-tight">
-          {product.name}
-        </h3>
-        <p className="line-clamp-2 text-sm text-ink-soft">{product.description}</p>
+        <p className="text-[12px] font-medium tracking-wide text-ink-muted uppercase">
+          {product.brand}
+        </p>
+        <h3 className="text-[15px] leading-snug font-semibold text-ink">{product.name}</h3>
         <div className="mt-auto pt-2">
           <PriceBlock mrp={product.mrp} price={product.price} />
         </div>
         <button
           type="button"
           onClick={() => onAdd(product)}
-          className="mt-3 inline-flex items-center justify-center gap-1.5 border-2 border-ink bg-orange px-3 py-2 font-display text-sm font-bold tracking-tight shadow-hard-sm transition-all hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] bg-ink px-3 py-2.5 text-sm font-medium text-white transition-all duration-150 hover:bg-night active:scale-[0.98]"
           aria-label={`Add to Bag — ${product.name} (choose a colour)`}
         >
-          <Plus size={16} aria-hidden="true" /> Add to Bag
+          <Plus size={15} strokeWidth={2.4} aria-hidden="true" /> Add to Bag
         </button>
       </div>
     </article>

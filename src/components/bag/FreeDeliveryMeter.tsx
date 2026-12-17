@@ -9,11 +9,11 @@ export default function FreeDeliveryMeter({ totals }: { totals: Totals }) {
   if (totals.freeDelivery) {
     return (
       <div
-        className="flex items-center gap-2 border-2 border-success/40 bg-success/10 px-3 py-2 text-sm font-medium text-success"
+        className="flex items-center gap-2 rounded-card border border-success/25 bg-success-tint px-3.5 py-2.5 text-sm font-medium text-success-ink"
         data-testid="free-delivery-earned"
       >
         <Truck size={16} aria-hidden="true" />
-        You've unlocked free delivery
+        Free delivery unlocked
       </div>
     );
   }
@@ -22,21 +22,29 @@ export default function FreeDeliveryMeter({ totals }: { totals: Totals }) {
   const pct = Math.min(100, (totals.merchandiseSubtotal / 1000_00) * 100);
 
   return (
-    <div className="border-2 border-ink/25 bg-card px-3 py-2" data-testid="free-delivery-meter">
-      <p className="text-sm">
+    <div
+      className="rounded-card border border-border-subtle bg-surface px-3.5 py-2.5"
+      data-testid="free-delivery-meter"
+    >
+      <p className="text-sm text-ink-secondary">
         Add{" "}
-        <strong data-testid="free-delivery-remaining">{formatRupeeNumber(remaining)}</strong>{" "}
+        <strong className="font-semibold text-ink" data-testid="free-delivery-remaining">
+          {formatRupeeNumber(remaining)}
+        </strong>{" "}
         more for free delivery
       </p>
       <div
-        className="mt-1.5 h-1.5 w-full bg-muted"
+        className="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted"
         role="progressbar"
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label="Progress toward free delivery"
       >
-        <div className="h-full bg-orange" style={{ width: `${pct}%` }} />
+        <div
+          className="h-full rounded-full bg-accent transition-[width] duration-300"
+          style={{ width: `${pct}%` }}
+        />
       </div>
     </div>
   );

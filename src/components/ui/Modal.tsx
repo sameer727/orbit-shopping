@@ -12,13 +12,12 @@ interface Props {
   title: string;
   description?: string;
   children: ReactNode;
-  /** test hook */
   testId?: string;
 }
 
 /**
  * Accessible dialog: focus trap, Escape to close, focus restore, aria wiring.
- * Renders as a bottom sheet on small screens and a centered dialog on desktop.
+ * Bottom sheet on small screens, centered elevated dialog on desktop.
  */
 export default function Modal({ open, onClose, title, description, children, testId }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -30,7 +29,6 @@ export default function Modal({ open, onClose, title, description, children, tes
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    // move focus into the dialog
     requestAnimationFrame(() => {
       const first = panelRef.current?.querySelector<HTMLElement>(FOCUSABLE);
       (first ?? panelRef.current)?.focus();
@@ -69,7 +67,7 @@ export default function Modal({ open, onClose, title, description, children, tes
       {open && (
         <div className="fixed inset-0 z-50" data-testid={testId}>
           <motion.div
-            className="absolute inset-0 bg-ink/45"
+            className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -83,19 +81,19 @@ export default function Modal({ open, onClose, title, description, children, tes
             aria-labelledby="modal-title"
             aria-describedby={description ? "modal-desc" : undefined}
             tabIndex={-1}
-            initial={{ y: 60, opacity: 0 }}
+            initial={{ y: 48, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 60, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 380, damping: 34 }}
-            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto border-t-2 border-ink bg-card outline-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:border-2 sm:shadow-hard"
+            exit={{ y: 48, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 360, damping: 32 }}
+            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-2xl border border-border-subtle bg-surface pb-[env(safe-area-inset-bottom)] outline-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:shadow-elevated"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-ink/15 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
               <div>
-                <h2 id="modal-title" className="font-display text-lg font-bold tracking-tight">
+                <h2 id="modal-title" className="text-lg font-semibold tracking-tight">
                   {title}
                 </h2>
                 {description && (
-                  <p id="modal-desc" className="mt-0.5 text-sm text-ink-soft">
+                  <p id="modal-desc" className="mt-0.5 text-sm text-ink-secondary">
                     {description}
                   </p>
                 )}
@@ -103,12 +101,12 @@ export default function Modal({ open, onClose, title, description, children, tes
               <button
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="border-2 border-ink bg-card p-1 shadow-hard-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                className="rounded-full p-1.5 text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink"
               >
-                <X size={16} aria-hidden="true" />
+                <X size={17} aria-hidden="true" />
               </button>
             </div>
-            <div className="p-4 sm:p-5">{children}</div>
+            <div className="px-5 pb-5">{children}</div>
           </motion.div>
         </div>
       )}

@@ -1,66 +1,58 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 import { bagCount, useShoppingStore } from "@/store/shoppingStore";
 
 export default function Header() {
   const items = useShoppingStore((s) => s.items);
-  const location = useLocation();
   const count = bagCount(items);
 
-  const navLink = (to: string, label: string) => {
-    const active = location.pathname === to;
-    return (
-      <Link
-        to={to}
-        aria-current={active ? "page" : undefined}
-        className={`mono-label border-b-2 pb-1 transition-colors ${
-          active ? "border-orange text-ink" : "border-transparent text-ink-soft hover:text-ink"
-        }`}
-      >
-        {label}
-      </Link>
-    );
-  };
-
   return (
-    <header className="border-b-2 border-ink bg-cream">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link to="/" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-          ORBIT<span className="align-super text-[0.55em] font-medium">®</span>
-        </Link>
-
-        <div className="flex items-center gap-5 sm:gap-8">
-          <nav aria-label="Primary" className="hidden items-center gap-6 sm:flex">
-            {navLink("/", "Shop")}
-            {navLink("/coupons", "Coupons")}
+    <header className="sticky top-0 z-40 border-b border-border-subtle bg-canvas/85 backdrop-blur-md">
+      <p className="announcement hidden text-center text-[12.5px] leading-relaxed text-ink-secondary py-1.5 sm:block">
+        Free delivery on orders over ₹999
+      </p>
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-8">
+          <Link to="/" className="font-display text-[1.35rem] font-bold tracking-tight">
+            ORBIT
+          </Link>
+          <nav aria-label="Primary" className="hidden items-center gap-6 text-sm sm:flex">
+            <Link to="/" className="text-ink hover:text-accent-ink transition-colors">
+              Shop
+            </Link>
+            <Link
+              to="/coupons"
+              className="text-ink-secondary hover:text-ink transition-colors"
+            >
+              Coupons
+            </Link>
           </nav>
+        </div>
 
-          <Link
-            to="/bag"
-            className="relative flex items-center gap-2 border-2 border-ink bg-card px-3 py-2 shadow-hard-sm transition-transform active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
-            aria-label={`Shopping bag, ${count} ${count === 1 ? "item" : "items"}`}
-          >
-            <ShoppingBag size={20} strokeWidth={2.4} aria-hidden="true" />
+        <Link
+          to="/bag"
+          className="flex items-center gap-2 rounded-full py-2 pr-1.5 pl-3 text-sm text-ink transition-colors hover:bg-surface-muted"
+          aria-label={`Shopping bag, ${count} ${count === 1 ? "item" : "items"}`}
+        >
+          <span className="hidden sm:inline">Bag</span>
+          <span className="relative">
+            <ShoppingBag size={19} strokeWidth={1.9} aria-hidden="true" />
             <span
-              className="min-w-6 text-center font-mono text-sm font-bold"
+              className={`code-label absolute -top-1.5 -right-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-semibold ${
+                count > 0 ? "bg-accent text-white" : "bg-surface-muted text-ink-secondary"
+              }`}
               data-testid="bag-count"
             >
               {count}
             </span>
-            {/* live region announces bag changes to screen readers */}
-            <span aria-live="polite" className="sr-only">
-              {count === 0
-                ? "Bag is empty"
-                : `Bag updated, ${count} ${count === 1 ? "item" : "items"} in bag`}
-            </span>
-          </Link>
-        </div>
-      </div>
-      <div className="border-t border-ink/15">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-1.5 sm:px-6">
-          <p className="mono-label text-ink-soft">Gear for your everyday universe</p>
-          <p className="mono-label hidden text-ink-soft sm:block">Free delivery over ₹999</p>
-        </div>
+          </span>
+          {/* live region announces bag changes to screen readers */}
+          <span aria-live="polite" className="sr-only">
+            {count === 0
+              ? "Bag is empty"
+              : `Bag updated, ${count} ${count === 1 ? "item" : "items"} in bag`}
+          </span>
+        </Link>
       </div>
     </header>
   );
