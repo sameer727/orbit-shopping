@@ -67,7 +67,7 @@ export default function Modal({ open, onClose, title, description, children, tes
       {open && (
         <div className="fixed inset-0 z-50" data-testid={testId}>
           <motion.div
-            className="absolute inset-0 bg-ink/35 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-night/75 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -85,7 +85,7 @@ export default function Modal({ open, onClose, title, description, children, tes
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 48, opacity: 0 }}
             transition={{ type: "spring", stiffness: 360, damping: 32 }}
-            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-2xl border border-border-subtle bg-surface pb-[env(safe-area-inset-bottom)] outline-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:shadow-elevated"
+            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto rounded-t-xl border border-border-strong bg-surface pb-[env(safe-area-inset-bottom)] outline-none sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:w-[30rem] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-md sm:shadow-elevated"
           >
             <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
               <div>

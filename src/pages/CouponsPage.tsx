@@ -22,7 +22,9 @@ export default function CouponsPage() {
 
   const evaluate = (code: string) => evaluateCoupon(code, subtotal);
   const eligible = COUPONS.filter((c) => appliedCouponCode !== c.code && evaluate(c.code).ok);
-  const unavailable = COUPONS.filter((c) => appliedCouponCode !== c.code && !evaluate(c.code).ok);
+  const unavailable = COUPONS.filter(
+    (c) => appliedCouponCode !== c.code && !evaluate(c.code).ok,
+  );
   const appliedCoupon = COUPONS.find((c) => c.code === appliedCouponCode);
 
   const bestEligible = eligible.reduce<{ code: string; discount: number } | null>((best, c) => {
@@ -54,8 +56,13 @@ export default function CouponsPage() {
 
   return (
     <div className="pt-6 sm:pt-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Coupons</h1>
+      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border-subtle pb-4">
+        <div>
+          <p className="code-label text-accent-ink">ACCESS PASSES</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Coupons
+          </h1>
+        </div>
         <Link
           to="/bag"
           className="text-sm font-medium text-ink-secondary underline-offset-2 hover:text-ink hover:underline"
@@ -64,8 +71,8 @@ export default function CouponsPage() {
         </Link>
       </div>
       <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">
-        One coupon per order — applying a new one replaces the old. Discounts apply to
-        your merchandise subtotal.
+        One coupon per order — applying a new one replaces the old. Discounts apply to your
+        merchandise subtotal.
         {subtotal > 0 && (
           <>
             {" "}
@@ -92,7 +99,7 @@ export default function CouponsPage() {
             aria-invalid={manualError ? true : undefined}
             aria-describedby={manualError ? "coupon-error" : undefined}
             data-testid="coupon-input"
-            className="code-label w-full max-w-xs rounded-[10px] border border-border-subtle bg-surface px-3.5 py-2.5 uppercase placeholder:normal-case placeholder:text-ink-muted focus:border-ink"
+            className="code-label w-full max-w-xs rounded-[4px] border border-border-strong bg-surface-elevated px-3.5 py-2.5 text-ink uppercase placeholder:normal-case placeholder:text-ink-muted focus:border-accent"
           />
           <Button onClick={handleManual} data-testid="coupon-apply-btn">
             Apply
@@ -164,14 +171,7 @@ interface ListProps {
   onApply: (code: string) => void;
 }
 
-function CouponList({
-  title,
-  coupons,
-  subtotal,
-  bestCode,
-  appliedCode,
-  onApply,
-}: ListProps) {
+function CouponList({ title, coupons, subtotal, bestCode, appliedCode, onApply }: ListProps) {
   if (coupons.length === 0) return null;
   return (
     <section className="mt-8" aria-label={title}>
@@ -218,10 +218,7 @@ function CouponCard({
   const expired = !unlocked && "reason" in evaluation && /expired/i.test(reason);
   const [copied, setCopied] = useState(false);
 
-  const headline =
-    coupon.type === "flat"
-      ? formatINR(coupon.value)
-      : `${coupon.value}% off`;
+  const headline = coupon.type === "flat" ? formatINR(coupon.value) : `${coupon.value}% off`;
 
   const copy = async () => {
     try {
@@ -241,20 +238,20 @@ function CouponCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.04, duration: 0.25 }}
       data-testid={`coupon-${coupon.code}`}
-      className={`relative overflow-hidden rounded-card border bg-surface ${
-        accentCard ? "border-accent/50 shadow-card" : "border-border-subtle"
-      } ${!unlocked && !isApplied ? "bg-surface-muted" : ""}`}
+      className={`ticket-notch-l ticket-notch-r relative overflow-hidden rounded-card border bg-surface ${
+        accentCard ? "border-accent/60 shadow-pop" : "border-border-subtle"
+      } ${!unlocked && !isApplied ? "bg-surface/70 opacity-90" : ""}`}
     >
       {isBest && (
         <span
-          className="absolute top-0 right-0 rounded-bl-lg bg-accent-deep px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase"
+          className="code-label absolute top-0 right-0 rounded-bl-[4px] bg-accent px-2.5 py-1 font-bold tracking-wide text-canvas uppercase"
           data-testid="best-offer-badge"
         >
           Best offer
         </span>
       )}
       {isApplied && (
-        <span className="absolute top-0 right-0 rounded-bl-lg bg-success px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase">
+        <span className="code-label absolute top-0 right-0 rounded-bl-[4px] bg-success px-2.5 py-1 font-bold tracking-wide text-canvas uppercase">
           Applied
         </span>
       )}
@@ -262,19 +259,21 @@ function CouponCard({
       <div className="flex">
         {/* discount headline block */}
         <div
-          className={`flex w-24 shrink-0 flex-col items-center justify-center gap-0.5 border-r border-dashed px-2 py-5 text-center ${
-            accentCard ? "border-accent/30 bg-accent-tint" : "border-border-subtle bg-surface-muted"
+          className={`flex w-28 shrink-0 flex-col items-center justify-center gap-1 border-r border-dashed px-2 py-5 text-center ${
+            accentCard
+              ? "border-accent/40 bg-accent-tint"
+              : "border-border-strong bg-surface-muted"
           }`}
         >
           <span
-            className={`text-lg leading-tight font-bold tracking-tight ${
+            className={`font-display text-xl leading-tight font-bold tracking-tight ${
               unlocked || isApplied ? "text-accent-ink" : "text-ink-secondary"
             }`}
           >
             {headline}
           </span>
-          <span className="flex items-center gap-1 text-[11px] text-ink-muted">
-            <Ticket size={11} aria-hidden="true" /> coupon
+          <span className="code-label flex items-center gap-1 text-[10px] text-ink-muted uppercase">
+            <Ticket size={11} aria-hidden="true" /> pass
           </span>
         </div>
 
@@ -285,8 +284,7 @@ function CouponCard({
             {coupon.description}
           </p>
           <p className="mt-1.5 text-[12px] text-ink-muted">
-            Min. order {formatINR(coupon.minSubtotal)} · Expires{" "}
-            {formatExpiry(coupon.expiry)}
+            Min. order {formatINR(coupon.minSubtotal)} · Expires {formatExpiry(coupon.expiry)}
           </p>
 
           <details className="mt-1.5 text-[13px]">

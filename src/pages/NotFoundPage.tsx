@@ -3,7 +3,10 @@ import { Compass } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-24 text-center" data-testid="not-found">
+    <div
+      className="flex flex-col items-center gap-3 px-6 py-24 text-center"
+      data-testid="not-found"
+    >
       <span
         aria-hidden="true"
         className="flex h-16 w-16 items-center justify-center rounded-full bg-surface shadow-card"
@@ -17,7 +20,7 @@ export default function NotFoundPage() {
       </p>
       <Link
         to="/"
-        className="mt-1 rounded-[10px] bg-ink px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-night"
+        className="mt-1 rounded-[4px] bg-ink px-5 py-3 font-display text-sm font-semibold text-canvas transition-colors hover:bg-white"
       >
         Back to the catalogue
       </Link>

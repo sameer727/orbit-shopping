@@ -11,13 +11,15 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-medium rounded-[10px] transition-[background-color,box-shadow,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2 font-display font-semibold tracking-tight rounded-[4px] transition-[background-color,box-shadow,transform,filter] duration-150 active:scale-[0.98] disabled:cursor-not-allowed";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-ink text-white hover:bg-night disabled:bg-ink/20 disabled:text-white/60",
+  primary:
+    "bg-ink text-canvas hover:bg-white disabled:bg-surface-muted disabled:text-ink-muted",
   accent:
-    "bg-accent-deep text-white hover:brightness-[1.08] shadow-[0_1px_2px_rgb(214_58_20/0.35)] disabled:bg-ink/10 disabled:text-ink/35 disabled:shadow-none",
-  ghost: "bg-transparent text-ink border border-border-strong hover:border-ink disabled:opacity-40",
+    "bg-accent text-canvas hover:brightness-110 shadow-[0_0_24px_-6px_rgb(255_84_46/0.55)] disabled:bg-surface-muted disabled:text-ink-muted disabled:shadow-none",
+  ghost:
+    "bg-transparent text-ink border border-border-strong hover:border-ink hover:bg-surface-muted/40 disabled:opacity-40",
   quiet: "bg-surface-muted text-ink hover:bg-border-subtle disabled:opacity-40",
   danger: "bg-transparent text-error-ink hover:bg-error-tint disabled:opacity-40",
 };

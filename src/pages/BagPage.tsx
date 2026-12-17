@@ -41,12 +41,12 @@ export default function BagPage() {
             Your bag is empty
           </h1>
           <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
-            Nothing here yet. Have a look through the collection — there's something for
-            every desk.
+            Nothing here yet. Have a look through the collection — there's something for every
+            desk.
           </p>
           <Link
             to="/"
-            className="mt-1 inline-flex items-center gap-2 rounded-[10px] bg-ink px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-night"
+            className="mt-1 inline-flex items-center gap-2 rounded-[4px] bg-ink px-6 py-3 font-display text-sm font-semibold text-canvas transition-colors hover:bg-white"
           >
             Continue shopping <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -64,9 +64,17 @@ export default function BagPage() {
 
   return (
     <div className="pt-6 sm:pt-8">
-      <div className="flex items-baseline justify-between">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Shopping bag</h1>
-        <p className="text-sm text-ink-muted" data-testid="bag-line-count">
+      <div className="flex items-end justify-between border-b border-border-subtle pb-4">
+        <div>
+          <p className="code-label text-accent-ink">ACTIVE MANIFEST</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            YOUR ORBIT.
+          </h1>
+        </div>
+        <p
+          className="code-label rounded-[3px] border border-border-subtle bg-surface px-2.5 py-1 text-ink-secondary"
+          data-testid="bag-line-count"
+        >
           {lines.length} {lines.length === 1 ? "item" : "items"}
         </p>
       </div>
@@ -103,7 +111,7 @@ export default function BagPage() {
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <Link
               to="/coupons"
-              className="inline-flex items-center gap-2 rounded-[10px] border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:border-ink"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-accent-ink"
             >
               <Ticket size={15} aria-hidden="true" />
               {appliedCouponCode ? "Change coupon" : "Apply a coupon"}
@@ -126,9 +134,10 @@ export default function BagPage() {
           <Link
             to="/checkout"
             data-testid="goto-checkout"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent-deep px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgb(214_58_20/0.4)] transition-all duration-150 hover:brightness-[1.06] active:scale-[0.99]"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-6 py-3.5 font-display text-[15px] font-bold text-canvas shadow-[0_0_24px_-6px_rgb(255_84_46/0.55)] transition-all duration-150 hover:brightness-110 active:scale-[0.99]"
           >
-            Proceed to Checkout · {`₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`}
+            Proceed to Checkout ·{" "}
+            {`₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`}
           </Link>
           <p className="mt-2.5 text-center text-[12.5px] text-ink-muted">
             {totals.freeDelivery

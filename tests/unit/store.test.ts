@@ -246,4 +246,22 @@ describe("checkout submission guard", () => {
     expect(state.appliedCouponCode).toBeNull();
     expect(state.completedOrder).toBeNull();
   });
+
+  it("adding an item after a completed order starts a fresh order", () => {
+    useShoppingStore.setState({
+      completedOrder: {
+        orderId: "ORB-TEST0001",
+      } as unknown as ReturnType<typeof useShoppingStore.getState>["completedOrder"],
+      items: [{ ...mouse, quantity: 2 }],
+      appliedCouponCode: "ORBIT100",
+    });
+
+    useShoppingStore.getState().addItem(mouseSignal.productId, mouseSignal.variantId);
+
+    const state = useShoppingStore.getState();
+    expect(state.completedOrder).toBeNull();
+    expect(state.appliedCouponCode).toBeNull();
+    expect(state.items).toEqual([{ ...mouseSignal, quantity: 1 }]);
+    expect(useShoppingStore.getState().beginCheckout()).toBe(true);
+  });
 });

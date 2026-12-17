@@ -3,10 +3,30 @@ export interface ProductVariant {
   name: string;
   /** hex used for swatches */
   color: string;
+  /** optional category-specific attribute e.g. "UK 8", "50 ml", "Size M", "4-Pack" */
+  spec?: string;
   inStock: boolean;
 }
 
-export type Category = "keyboards" | "audio" | "desk" | "power" | "cables";
+export type Category =
+  | "fashion"
+  | "sneakers"
+  | "electronics"
+  | "beauty"
+  | "home"
+  | "food"
+  | "sports"
+  | "toys"
+  | "accessories"
+  | "unusual";
+
+export interface CategoryMeta {
+  id: Category;
+  label: string;
+  tagline: string;
+  accent: string;
+  previewImage: string;
+}
 
 export interface Product {
   id: string;
@@ -24,4 +44,6 @@ export interface Product {
   variants: ProductVariant[];
   /** short mono identifier shown on cards, e.g. "OL-K75" */
   sku: string;
+  /** optional highlight flag for asymmetric editorial placement */
+  featured?: boolean;
 }

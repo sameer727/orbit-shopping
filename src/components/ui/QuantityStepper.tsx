@@ -10,11 +10,11 @@ interface Props {
 
 export default function QuantityStepper({ quantity, label, compact = false, onChange }: Props) {
   const btn =
-    "flex items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
+    "flex items-center justify-center rounded-[3px] text-ink-secondary transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
   const size = compact ? "h-8 w-8" : "h-9 w-9";
   return (
     <div
-      className={`inline-flex items-center rounded-full border border-border-subtle bg-surface ${
+      className={`inline-flex items-center rounded-[4px] border border-border-strong bg-surface-elevated ${
         compact ? "h-8" : "h-9"
       }`}
     >

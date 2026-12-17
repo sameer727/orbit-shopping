@@ -5,14 +5,14 @@ export default function Footer() {
         <p className="flex items-center gap-2">
           <span className="inline-flex items-center" aria-hidden="true">
             <svg width="14" height="14" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="10" fill="#FF4D24" />
+              <circle cx="32" cy="32" r="10" fill="#FF542E" />
               <ellipse
                 cx="32"
                 cy="32"
                 rx="26"
                 ry="10"
                 fill="none"
-                stroke="#121212"
+                stroke="#F5F2EB"
                 strokeWidth="4"
                 transform="rotate(-24 32 32)"
               />
