@@ -97,17 +97,17 @@ export default function CatalogPage() {
 
   return (
     <div className="pt-4 sm:pt-6">
-      {/* ── V3 Sculptural Exhibition Hero ── */}
+      {/* ── V3 Sculptural Exhibition Hero: Monumental Overlapping Poster Composition ── */}
       <section
         aria-label="Featured collection"
         onPointerMove={handleHeroPointer}
         onPointerLeave={() => setHeroTilt({ x: 0, y: 0 })}
-        className="relative mb-12 overflow-hidden rounded-card border border-border-subtle bg-night px-5 py-8 shadow-elevated sm:mb-16 sm:px-10 sm:py-12 lg:min-h-[540px]"
+        className="relative mb-12 overflow-hidden rounded-card border border-border-subtle bg-night px-5 py-7 shadow-elevated sm:mb-16 sm:px-10 sm:py-10"
       >
         {/* Subtle radial accent glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-32 right-1/4 h-96 w-96 rounded-full bg-accent/15 blur-[110px]"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/15 blur-[120px]"
         />
 
         {/* Top technical telemetry bar */}
@@ -115,7 +115,7 @@ export default function CatalogPage() {
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: DURATION.component, ease: EASE_EXPO }}
-          className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-4"
+          className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle pb-3.5"
         >
           <p className="code-label flex items-center gap-2 text-accent-ink">
             <span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
@@ -124,86 +124,81 @@ export default function CatalogPage() {
           <p className="code-label text-ink-muted">HALO ANC · 40MM TITANIUM · 42H</p>
         </motion.div>
 
-        {/* Layered sculptural composition: oversized type behind floating product + orbital trajectory */}
-        <div className="relative mt-6 grid items-center gap-8 lg:mt-4 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="relative z-10">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.08 }}
-              className="font-display text-[clamp(2.85rem,7.8vw,6.2rem)] leading-[0.88] font-bold tracking-[-0.045em] text-ink uppercase"
-            >
-              Objects
-              <span className="block text-accent">in Motion.</span>
-            </motion.h1>
+        {/* Central layered poster stage: giant full-width type BEHIND overlapping headphones + orbital trajectory */}
+        <div className="relative flex min-h-[360px] flex-col items-center justify-center py-8 sm:min-h-[460px] sm:py-12">
+          {/* Monumental background typography */}
+          <motion.h1
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.06 }}
+            className="pointer-events-none relative z-0 text-center font-display text-[clamp(3.2rem,11.5vw,9.4rem)] leading-[0.84] font-bold tracking-[-0.055em] text-ink uppercase select-none"
+          >
+            <span className="block">OBJECTS</span>
+            <span className="block text-accent">IN MOTION.</span>
+          </motion.h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.component, ease: EASE_EXPO, delay: 0.22 }}
-              className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-secondary sm:text-base"
-            >
+          {/* Tilted Orbital trajectory */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.86 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.16 }}
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-ink"
+          >
+            <OrbitalMark size={430} className="h-[290px] w-[290px] sm:h-[430px] sm:w-[430px]" />
+          </motion.div>
+
+          {/* Overlapping sculptural flagship product */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.88, y: 20, rotate: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+            transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.12 }}
+            style={
+              reduceMotion
+                ? undefined
+                : {
+                    transform: `translate3d(${heroTilt.x}px, ${heroTilt.y}px, 0)`,
+                    transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
+                  }
+            }
+            className="pointer-events-none absolute z-10 w-[230px] sm:w-[320px] lg:w-[360px]"
+          >
+            <img
+              src="/products/hero-orbit-v3.webp"
+              alt="Halo ANC wireless over-ear headphones in matte obsidian with signal orange hinge ring"
+              width={1200}
+              height={1200}
+              fetchPriority="high"
+              className="h-auto w-full rounded-full object-contain mix-blend-lighten drop-shadow-[0_30px_54px_rgba(0,0,0,0.9)]"
+            />
+          </motion.div>
+        </div>
+
+        {/* Bottom editorial anchor bar: subtitle + primary CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: DURATION.component, ease: EASE_EXPO, delay: 0.28 }}
+          className="relative z-20 flex flex-col items-start justify-between gap-4 border-t border-border-subtle pt-5 sm:flex-row sm:items-center"
+        >
+          <div>
+            <p className="code-label text-ink-muted">01 / DESIGNED TO MOVE YOU</p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-secondary">
               Precision-machined audio, tactile keyboards, and modular desk instruments built
               for the space you create in.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATION.component, ease: EASE_EXPO, delay: 0.32 }}
-              className="mt-7 flex flex-wrap items-center gap-3"
-            >
-              <Button variant="accent" size="lg" onClick={() => setSheetProduct(flagship)}>
-                Shop Halo ANC — ₹4,999
-              </Button>
-              <a
-                href="#collection"
-                className="inline-flex items-center gap-2 rounded-[4px] border border-border-strong bg-surface/80 px-5 py-3.5 font-display text-[15px] font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-elevated"
-              >
-                Explore 12 objects <ArrowDown size={15} aria-hidden="true" />
-              </a>
-            </motion.div>
+            </p>
           </div>
-
-          {/* Right sculptural stage: OrbitalMark + pointer-responsive floating headphones */}
-          <div className="relative flex min-h-[280px] items-center justify-center sm:min-h-[360px] lg:min-h-[400px]">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.88 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.18 }}
-              className="pointer-events-none absolute inset-0 flex items-center justify-center text-ink"
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="accent" size="lg" onClick={() => setSheetProduct(flagship)}>
+              Shop Halo ANC — ₹4,999
+            </Button>
+            <a
+              href="#collection"
+              className="inline-flex items-center gap-2 rounded-[4px] border border-border-strong bg-surface/80 px-5 py-3.5 font-display text-[15px] font-semibold text-ink transition-colors hover:border-ink hover:bg-surface-elevated"
             >
-              <OrbitalMark
-                size={380}
-                className="h-[290px] w-[290px] sm:h-[380px] sm:w-[380px]"
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20, rotate: -4 }}
-              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.14 }}
-              style={
-                reduceMotion
-                  ? undefined
-                  : {
-                      transform: `translate3d(${heroTilt.x}px, ${heroTilt.y}px, 0)`,
-                      transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
-                    }
-              }
-              className="relative z-10 w-[240px] sm:w-[310px] lg:w-[350px]"
-            >
-              <img
-                src="/products/hero-orbit-v3.webp"
-                alt="Halo ANC wireless over-ear headphones in matte obsidian with signal orange hinge ring"
-                width={1200}
-                height={1200}
-                fetchPriority="high"
-                className="h-auto w-full rounded-full object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.85)]"
-              />
-            </motion.div>
+              Explore 12 objects <ArrowDown size={15} aria-hidden="true" />
+            </a>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* ── Scroll-Driven Editorial Spotlight ── */}
