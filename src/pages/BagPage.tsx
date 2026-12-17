@@ -126,7 +126,7 @@ export default function BagPage() {
           <Link
             to="/checkout"
             data-testid="goto-checkout"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgb(255_77_36/0.4)] transition-all duration-150 hover:brightness-[1.06] active:scale-[0.99]"
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent-deep px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgb(214_58_20/0.4)] transition-all duration-150 hover:brightness-[1.06] active:scale-[0.99]"
           >
             Proceed to Checkout · {`₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`}
           </Link>

@@ -147,7 +147,7 @@ export default function CheckoutPage() {
             </Link>
             <Link
               to="/"
-              className="rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-105"
+              className="rounded-[10px] bg-accent-deep px-4 py-2.5 text-sm font-semibold text-white transition-[filter] hover:brightness-105"
             >
               New order
             </Link>

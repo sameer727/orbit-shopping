@@ -247,7 +247,7 @@ function CouponCard({
     >
       {isBest && (
         <span
-          className="absolute top-0 right-0 rounded-bl-lg bg-accent px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase"
+          className="absolute top-0 right-0 rounded-bl-lg bg-accent-deep px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white uppercase"
           data-testid="best-offer-badge"
         >
           Best offer

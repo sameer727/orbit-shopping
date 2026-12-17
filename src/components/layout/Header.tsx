@@ -39,7 +39,7 @@ export default function Header() {
             <ShoppingBag size={19} strokeWidth={1.9} aria-hidden="true" />
             <span
               className={`code-label absolute -top-1.5 -right-2 flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-semibold ${
-                count > 0 ? "bg-accent text-white" : "bg-surface-muted text-ink-secondary"
+                count > 0 ? "bg-accent-deep text-white" : "bg-surface-muted text-ink-secondary"
               }`}
               data-testid="bag-count"
             >

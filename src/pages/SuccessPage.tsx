@@ -156,7 +156,7 @@ export default function SuccessPage() {
               to="/"
               onClick={handleContinue}
               data-testid="continue-shopping"
-              className="inline-flex items-center gap-2 rounded-[10px] bg-accent px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgb(255_77_36/0.4)] transition-all duration-150 hover:brightness-105 active:scale-[0.99]"
+              className="inline-flex items-center gap-2 rounded-[10px] bg-accent-deep px-7 py-3.5 text-[15px] font-semibold text-white shadow-[0_1px_3px_rgb(214_58_20/0.4)] transition-all duration-150 hover:brightness-105 active:scale-[0.99]"
             >
               <Check size={17} aria-hidden="true" /> Continue shopping
             </Link>

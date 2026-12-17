@@ -16,7 +16,7 @@ const base =
 const styles: Record<Variant, string> = {
   primary: "bg-ink text-white hover:bg-night disabled:bg-ink/20 disabled:text-white/60",
   accent:
-    "bg-accent text-white hover:brightness-[1.06] shadow-[0_1px_2px_rgb(255_77_36/0.35)] disabled:bg-ink/10 disabled:text-ink/35 disabled:shadow-none",
+    "bg-accent-deep text-white hover:brightness-[1.08] shadow-[0_1px_2px_rgb(214_58_20/0.35)] disabled:bg-ink/10 disabled:text-ink/35 disabled:shadow-none",
   ghost: "bg-transparent text-ink border border-border-strong hover:border-ink disabled:opacity-40",
   quiet: "bg-surface-muted text-ink hover:bg-border-subtle disabled:opacity-40",
   danger: "bg-transparent text-error-ink hover:bg-error-tint disabled:opacity-40",

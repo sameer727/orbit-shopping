@@ -17,6 +17,7 @@
 
   /* brand */
   --color-accent: #ff4d24;
+  --color-accent-deep: #d63a14; /* filled controls: 4.7:1 with white text */
   --color-accent-ink: #b93416; /* accent-toned small text — AA on white & canvas */
   --color-accent-tint: #fff1ec; /* 12% accent wash for badges */
 
