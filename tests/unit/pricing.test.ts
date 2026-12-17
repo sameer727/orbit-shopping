@@ -5,9 +5,6 @@ import { getCoupon } from "@/data/coupons";
 import { getProduct } from "@/data/products";
 import type { CartItem } from "@/types";
 
-const keyboard = getProduct("k75-keyboard")!; // MRP 5999, price 4499
-const mouse = getProduct("pulse-mouse")!; // MRP 1999, price 1299
-
 const item = (productId: string, variantId: string, quantity: number): CartItem => ({
   productId,
   variantId,
@@ -82,7 +79,6 @@ describe("pricing engine — delivery boundaries (₹999 strict greater-than)", 
   // ₹998 → charge, ₹999 → charge, ₹1000 → free
   const grid = getProduct("grid-desk-mat")!; // price 699
   const core = getProduct("core-phone-stand")!; // price 399
-  const loop = getProduct("loop-cable-kit")!; // price 499
 
   it("charges ₹49 at ₹998 subtotal", () => {
     // 699 + 299? no — combine: 399 + 599? Use exact: 699 + 299 not available.

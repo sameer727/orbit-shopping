@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --color-cream: #f5f2e9;
+  --color-sand: #edeae0;
+  --color-ink: #191919;
+  --color-ink-soft: #454545;
+  --color-orange: #ff542e;
+  --color-orange-ink: #a03310; /* accessible orange for small text on cream/white */
+  --color-muted: #d8d7cf;
+  --color-card: #ffffff;
+  --color-success: #18794e;
+  --color-error: #b42318;
+  --color-error-ink: #9a1d12; /* darker error for small text on cream */
+
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+
+  --shadow-hard: 4px 4px 0 0 #191919;
+  --shadow-hard-sm: 3px 3px 0 0 #191919;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  /* mobile safe areas for the sticky checkout bar */
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+::selection {
+  background: var(--color-orange);
+  color: var(--color-cream);
+}
+
+/* Visible, consistent focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Micro label used across the design system */
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide scrollbars on horizontal chip rails while keeping scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Success checkmark draw animation */
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.check-draw {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: draw-check 0.7s ease-out 0.25s forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}

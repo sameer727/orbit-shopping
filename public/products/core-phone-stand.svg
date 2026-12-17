@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img">
+  <rect width="800" height="1000" fill="#EDEAE0"/>
+  <g stroke="#E2DFD3" stroke-width="2">
+    <line x1="0" y1="250" x2="800" y2="250"/>
+    <line x1="0" y1="500" x2="800" y2="500"/>
+    <line x1="0" y1="750" x2="800" y2="750"/>
+    <line x1="200" y1="0" x2="200" y2="1000"/>
+    <line x1="400" y1="0" x2="400" y2="1000"/>
+    <line x1="600" y1="0" x2="600" y2="1000"/>
+  </g>
+  <circle cx="640" cy="180" r="90" fill="none" stroke="#FF542E" stroke-width="10" stroke-dasharray="420 146" stroke-linecap="round" transform="rotate(-30 640 180)"/>
+  <ellipse cx="400" cy="820" rx="240" ry="26" fill="#191919" opacity="0.10"/>
+  
+  <g transform="translate(240 320)">
+    <path d="M60 440 L60 180 L110 140 L110 440 Z" fill="#191919"/>
+    <path d="M110 300 L300 160 L330 210 L110 370 Z" fill="#191919"/>
+    <rect x="240" y="120" width="150" height="250" rx="24" fill="#2E2E2E" transform="rotate(-18 315 245)"/>
+    <rect x="268" y="150" width="94" height="190" rx="14" fill="none" stroke="#FF542E" stroke-width="6" transform="rotate(-18 315 245)"/>
+    <rect x="40" y="440" width="330" height="34" rx="10" fill="#191919"/>
+  </g>
+</svg>

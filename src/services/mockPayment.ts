@@ -22,7 +22,12 @@ export function paymentLabel(kind: PaymentKind, detail: UpiSelection | string | 
         return `UPI · ${app}`;
       }
       // mask the UPI ID: keep handle, mask provider — demo@upi → "UPI · demo@•••"
-      const id = typeof detail === "string" ? detail : "";
+      const id =
+        detail && typeof detail === "object" && detail.kind === "id"
+          ? detail.upiId
+          : typeof detail === "string"
+            ? detail
+            : "";
       const handle = id.split("@")[0] || "upi";
       return `UPI · ${handle.slice(0, 6)}@•••`;
     }

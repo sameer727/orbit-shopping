@@ -1,4 +1,4 @@
-import type { Product } from "@/types/product";
+import type { Product, ProductVariant } from "@/types/product";
 
 const GRAPHITE = { id: "graphite", name: "Graphite", color: "#2B2B2B", inStock: true };
 const SAND = { id: "sand", name: "Sand", color: "#D8C9A8", inStock: true };

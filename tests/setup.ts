@@ -15,6 +15,3 @@ if (!window.matchMedia) {
     }) as MediaQueryList;
 }
 
-if (!("scrollTo" in Element.prototype)) {
-  Element.prototype.scrollTo = () => {};
-}

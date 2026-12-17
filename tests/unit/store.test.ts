@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { bagCount, useShoppingStore } from "@/store/shoppingStore";
 
 const mouse = { productId: "pulse-mouse", variantId: "graphite" };
