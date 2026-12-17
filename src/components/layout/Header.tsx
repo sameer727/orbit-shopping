@@ -32,7 +32,7 @@ export default function Header() {
         <Link
           to="/bag"
           className="flex items-center gap-2 rounded-full py-2 pr-1.5 pl-3 text-sm text-ink transition-colors hover:bg-surface-muted"
-          aria-label={`Bag — shopping bag, ${count} ${count === 1 ? "item" : "items"}`}
+          aria-label={undefined}
         >
           <span className="hidden sm:inline">Bag</span>
           <span className="relative">
@@ -47,10 +47,13 @@ export default function Header() {
             </span>
           </span>
           {/* live region announces bag changes to screen readers */}
-          <span aria-live="polite" className="sr-only">
+          <span className="sr-only">
             {count === 0
-              ? "Bag is empty"
-              : `Bag updated, ${count} ${count === 1 ? "item" : "items"} in bag`}
+              ? "items — bag is empty, view shopping bag"
+              : `items in bag — view shopping bag`}
+          </span>
+          <span aria-live="polite" className="sr-only">
+            {count === 0 ? "Bag is empty" : `Bag updated, ${count} in bag`}
           </span>
         </Link>
       </div>

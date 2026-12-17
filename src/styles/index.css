@@ -13,7 +13,7 @@
   /* text */
   --color-ink: #121212;
   --color-ink-secondary: #52525b;
-  --color-ink-muted: #71717a;
+  --color-ink-muted: #6b6b70; /* AA on surface-muted (4.66:1 worst case) */
 
   /* brand */
   --color-accent: #ff4d24;
