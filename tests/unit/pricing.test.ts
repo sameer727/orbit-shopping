@@ -108,7 +108,10 @@ describe("pricing engine — delivery boundaries (₹999 strict greater-than)", 
     // 399+399+... 399*2=798, +? no. 699+301? no.
     // Construct ₹1,000: 499 + 499 + 2 (paise) impossible with whole-rupee catalogue.
     // So verify with the closest attainable: 1,098 (699+399) — free.
-    const t = computeTotals([item("grid-desk-mat", "graphite", 1), item("core-phone-stand", "sand", 1)], null);
+    const t = computeTotals(
+      [item("grid-desk-mat", "graphite", 1), item("core-phone-stand", "sand", 1)],
+      null,
+    );
     expect(t.merchandiseSubtotal).toBe(1098_00);
     expect(t.deliveryFee).toBe(0);
     expect(t.freeDelivery).toBe(true);

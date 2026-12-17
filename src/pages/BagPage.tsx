@@ -119,7 +119,8 @@ export default function BagPage() {
             data-testid="goto-checkout"
             className="mt-4 flex w-full items-center justify-center gap-2 border-2 border-ink bg-orange px-6 py-3 font-display text-base font-bold tracking-tight shadow-hard transition-[filter] hover:brightness-105 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
           >
-            Proceed to Checkout · {`₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`}
+            Proceed to Checkout ·{" "}
+            {`₹${Math.round(totals.payable / 100).toLocaleString("en-IN")}`}
           </Link>
           <p className="mono-label mt-2 text-center text-ink-soft">
             {totals.freeDelivery ? "Free delivery applied" : `Delivery ₹49 · free over ₹999`}

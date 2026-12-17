@@ -25,7 +25,8 @@ export function validateUpiId(raw: string): { ok: boolean; error?: string } {
   const [handle, provider] = id.split("@");
   if (!handle) return { ok: false, error: "Add a username before the @." };
   if (!provider) return { ok: false, error: "Add a provider after the @ (e.g. demo@upi)." };
-  if (!UPI_ID_PATTERN.test(id)) return { ok: false, error: "Use letters, numbers, . _ or - only." };
+  if (!UPI_ID_PATTERN.test(id))
+    return { ok: false, error: "Use letters, numbers, . _ or - only." };
   return { ok: true };
 }
 
@@ -184,7 +185,10 @@ export const addressSchema = z.object({
   line2: z.string().trim().optional(),
   city: z.string().trim().min(2, "Enter the city."),
   state: z.string().trim().min(2, "Select the state."),
-  pin: z.string().trim().regex(/^\d{6}$/, "Enter a 6-digit PIN code."),
+  pin: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, "Enter a 6-digit PIN code."),
   label: z.string().trim().min(1).max(20),
 });
 

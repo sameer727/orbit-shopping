@@ -36,9 +36,7 @@ export default function CatalogPage() {
   }, []);
 
   const visible = useMemo(() => {
-    let list = PRODUCTS.filter(
-      (p) => filter === "all" || p.category === filter,
-    );
+    let list = PRODUCTS.filter((p) => filter === "all" || p.category === filter);
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       list = list.filter(
@@ -71,8 +69,8 @@ export default function CatalogPage() {
           Gear for your everyday universe<span className="text-orange">.</span>
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">
-          Keyboards, audio and desk tools for people who stare at screens and like nice
-          things. Designed in Bengaluru, shipped everywhere.
+          Keyboards, audio and desk tools for people who stare at screens and like nice things.
+          Designed in Bengaluru, shipped everywhere.
         </p>
       </div>
 
@@ -142,8 +140,14 @@ export default function CatalogPage() {
               ))}
             </select>
           </div>
-          <p className="mono-label ml-auto text-ink-soft" aria-live="polite" data-testid="product-count">
-            {loading ? "Loading…" : `${visible.length} ${visible.length === 1 ? "item" : "items"}`}
+          <p
+            className="mono-label ml-auto text-ink-soft"
+            aria-live="polite"
+            data-testid="product-count"
+          >
+            {loading
+              ? "Loading…"
+              : `${visible.length} ${visible.length === 1 ? "item" : "items"}`}
           </p>
         </div>
       </div>
@@ -151,7 +155,12 @@ export default function CatalogPage() {
       {loading ? (
         <SkeletonGrid />
       ) : visible.length === 0 ? (
-        <EmptyResults onClear={() => { setQuery(""); setFilter("all"); }} />
+        <EmptyResults
+          onClear={() => {
+            setQuery("");
+            setFilter("all");
+          }}
+        />
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((p, i) => (

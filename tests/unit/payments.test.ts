@@ -65,7 +65,13 @@ describe("card validation", () => {
   it("rejects an expired card", () => {
     const now = new Date("2026-12-17T00:00:00");
     const errors = validateCard(
-      { number: DEMO_CARDS.visa, expiryMonth: "11", expiryYear: "26", cvv: "123", name: "Sameer" },
+      {
+        number: DEMO_CARDS.visa,
+        expiryMonth: "11",
+        expiryYear: "26",
+        cvv: "123",
+        name: "Sameer",
+      },
       now,
     );
     expect(errors.expiry).toMatch(/expired/i);
@@ -74,7 +80,13 @@ describe("card validation", () => {
   it("accepts an expiry in the current month", () => {
     const now = new Date("2026-12-17T00:00:00");
     const errors = validateCard(
-      { number: DEMO_CARDS.visa, expiryMonth: "12", expiryYear: "26", cvv: "123", name: "Sameer" },
+      {
+        number: DEMO_CARDS.visa,
+        expiryMonth: "12",
+        expiryYear: "26",
+        cvv: "123",
+        name: "Sameer",
+      },
       now,
     );
     expect(errors.expiry).toBeUndefined();
@@ -83,7 +95,13 @@ describe("card validation", () => {
   it("rejects an invalid expiry month", () => {
     const now = new Date("2026-12-17T00:00:00");
     const errors = validateCard(
-      { number: DEMO_CARDS.visa, expiryMonth: "13", expiryYear: "28", cvv: "123", name: "Sameer" },
+      {
+        number: DEMO_CARDS.visa,
+        expiryMonth: "13",
+        expiryYear: "28",
+        cvv: "123",
+        name: "Sameer",
+      },
       now,
     );
     expect(errors.expiry).toMatch(/01 and 12/);
@@ -102,7 +120,13 @@ describe("card validation", () => {
   it("rejects an unknown card type", () => {
     const now = new Date("2026-12-17T00:00:00");
     const errors = validateCard(
-      { number: "378282246310005", expiryMonth: "12", expiryYear: "28", cvv: "123", name: "Sameer" },
+      {
+        number: "378282246310005",
+        expiryMonth: "12",
+        expiryYear: "28",
+        cvv: "123",
+        name: "Sameer",
+      },
       now,
     );
     expect(errors.number).toMatch(/Visa, Mastercard and RuPay/);
@@ -111,7 +135,13 @@ describe("card validation", () => {
   it("rejects a checksum failure", () => {
     const now = new Date("2026-12-17T00:00:00");
     const errors = validateCard(
-      { number: "4111111111111112", expiryMonth: "12", expiryYear: "28", cvv: "123", name: "Sameer" },
+      {
+        number: "4111111111111112",
+        expiryMonth: "12",
+        expiryYear: "28",
+        cvv: "123",
+        name: "Sameer",
+      },
       now,
     );
     expect(errors.number).toMatch(/checksum/);

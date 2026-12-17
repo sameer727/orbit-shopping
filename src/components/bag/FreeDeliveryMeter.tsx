@@ -24,7 +24,8 @@ export default function FreeDeliveryMeter({ totals }: { totals: Totals }) {
   return (
     <div className="border-2 border-ink/25 bg-card px-3 py-2" data-testid="free-delivery-meter">
       <p className="text-sm">
-        Add <strong data-testid="free-delivery-remaining">{formatRupeeNumber(remaining)}</strong>{" "}
+        Add{" "}
+        <strong data-testid="free-delivery-remaining">{formatRupeeNumber(remaining)}</strong>{" "}
         more for free delivery
       </p>
       <div

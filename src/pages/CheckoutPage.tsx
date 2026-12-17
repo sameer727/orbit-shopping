@@ -75,10 +75,7 @@ export default function CheckoutPage() {
   // if COD was selected and becomes ineligible after a price change, fall back to UPI
   const effectiveTab: PaymentTab = tab === "cod" && !codAvailable ? "upi" : tab;
 
-  const cardErrors = useMemo(
-    () => (tab === "card" ? validateCard(card) : {}),
-    [tab, card],
-  );
+  const cardErrors = useMemo(() => (tab === "card" ? validateCard(card) : {}), [tab, card]);
   const upiError = useMemo(
     () => (tab === "upi" && upi.kind === "id" ? validateUpiId(upi.upiId) : { ok: true }),
     [tab, upi],
@@ -104,7 +101,6 @@ export default function CheckoutPage() {
     checkoutPhase === "idle" &&
     !completedOrder &&
     !couponNotice;
-
 
   if (items.length === 0 && !completedOrder) {
     return (
@@ -171,7 +167,9 @@ export default function CheckoutPage() {
         upi: effectiveTab === "upi" ? upi : undefined,
         cardLast4: effectiveTab === "card" ? card.number.replace(/\D/g, "") : undefined,
         bankName:
-          effectiveTab === "netbanking" && bankId ? (getBank(bankId)?.name ?? bankId) : undefined,
+          effectiveTab === "netbanking" && bankId
+            ? (getBank(bankId)?.name ?? bankId)
+            : undefined,
         payable: totals.payable,
       });
       completeOrder({
@@ -205,8 +203,8 @@ export default function CheckoutPage() {
         role="note"
       >
         <ShieldCheck size={16} className="mr-1.5 inline" aria-hidden="true" />
-        Demo checkout — use only the provided fictional payment details. No real payment will
-        be processed.
+        Demo checkout — use only the provided fictional payment details. No real payment will be
+        processed.
       </div>
 
       {couponNotice && (
@@ -305,7 +303,9 @@ export default function CheckoutPage() {
                 <AddressForm
                   key={editingAddress ?? "new"}
                   addressId={editingAddress}
-                  initial={editingAddress ? addresses.find((a) => a.id === editingAddress) : undefined}
+                  initial={
+                    editingAddress ? addresses.find((a) => a.id === editingAddress) : undefined
+                  }
                   errors={addressErrors}
                   onSubmit={(values, id) => {
                     const errs = validateAddressInput(values);
@@ -343,7 +343,11 @@ export default function CheckoutPage() {
               2 · Payment method
             </h2>
 
-            <div role="tablist" aria-label="Payment methods" className="flex border-b border-ink/15">
+            <div
+              role="tablist"
+              aria-label="Payment methods"
+              className="flex border-b border-ink/15"
+            >
               {TABS.map(({ id, label, icon: Icon }) => {
                 const disabled = id === "cod" && !codAvailable;
                 const active = effectiveTab === id;
@@ -407,13 +411,23 @@ export default function CheckoutPage() {
                       onChange={(e) => setUpi({ kind: "id", upiId: e.target.value })}
                       placeholder="demo@upi"
                       autoComplete="off"
-                      aria-invalid={upi.kind === "id" && upi.upiId && !upiError.ok ? true : undefined}
-                      aria-describedby={upi.kind === "id" && upi.upiId && !upiError.ok ? "upi-error" : "upi-hint"}
+                      aria-invalid={
+                        upi.kind === "id" && upi.upiId && !upiError.ok ? true : undefined
+                      }
+                      aria-describedby={
+                        upi.kind === "id" && upi.upiId && !upiError.ok
+                          ? "upi-error"
+                          : "upi-hint"
+                      }
                       data-testid="upi-id-input"
                       className="mt-1.5 w-full max-w-xs border-2 border-ink bg-cream px-3 py-2 font-mono text-sm"
                     />
                     {upi.kind === "id" && upi.upiId && !upiError.ok ? (
-                      <p id="upi-error" role="alert" className="mt-1.5 text-sm font-medium text-error-ink">
+                      <p
+                        id="upi-error"
+                        role="alert"
+                        className="mt-1.5 text-sm font-medium text-error-ink"
+                      >
                         {upiError.error}
                       </p>
                     ) : (
@@ -462,8 +476,8 @@ export default function CheckoutPage() {
               {effectiveTab === "cod" && codAvailable && (
                 <div id="panel-cod" role="tabpanel" aria-labelledby="tab-cod">
                   <p className="text-sm">
-                    Pay <strong>₹{(totals.payable / 100).toLocaleString("en-IN")}</strong> in cash
-                    when your order arrives. Keep exact change handy.
+                    Pay <strong>₹{(totals.payable / 100).toLocaleString("en-IN")}</strong> in
+                    cash when your order arrives. Keep exact change handy.
                   </p>
                 </div>
               )}
@@ -477,7 +491,11 @@ export default function CheckoutPage() {
           <ul className="mt-4 border-2 border-ink bg-card p-3" data-testid="checkout-items">
             {items.map((item) => (
               <li key={`${item.productId}::${item.variantId}`} className="py-1 text-sm">
-                <CheckoutItemLine productId={item.productId} variantId={item.variantId} quantity={item.quantity} />
+                <CheckoutItemLine
+                  productId={item.productId}
+                  variantId={item.variantId}
+                  quantity={item.quantity}
+                />
               </li>
             ))}
           </ul>
@@ -592,7 +610,11 @@ function CardFields({
           className="mt-1.5 w-full border-2 border-ink bg-cream px-3 py-2 font-mono text-sm"
         />
         {errors.number && (
-          <p id="card-number-error" role="alert" className="mt-1 text-sm font-medium text-error-ink">
+          <p
+            id="card-number-error"
+            role="alert"
+            className="mt-1 text-sm font-medium text-error-ink"
+          >
             {errors.number}
           </p>
         )}
@@ -625,7 +647,9 @@ function CardFields({
             maxLength={2}
             autoComplete="off"
             value={card.expiryYear}
-            onChange={(e) => onChange({ ...card, expiryYear: e.target.value.replace(/\D/g, "") })}
+            onChange={(e) =>
+              onChange({ ...card, expiryYear: e.target.value.replace(/\D/g, "") })
+            }
             aria-label="Expiry year"
             data-testid="card-expiry-year"
             className="w-full border-2 border-ink bg-cream px-3 py-2 text-center font-mono text-sm"
@@ -699,7 +723,13 @@ function BankPicker({
   popularOnly?: boolean;
 }) {
   const banks = popularOnly
-    ? [{ id: "sbi", name: "State Bank of India", initials: "SB" }, { id: "hdfc", name: "HDFC Bank", initials: "HD" }, { id: "icici", name: "ICICI Bank", initials: "IC" }, { id: "axis", name: "Axis Bank", initials: "AX" }, { id: "kotak", name: "Kotak Mahindra Bank", initials: "KO" }]
+    ? [
+        { id: "sbi", name: "State Bank of India", initials: "SB" },
+        { id: "hdfc", name: "HDFC Bank", initials: "HD" },
+        { id: "icici", name: "ICICI Bank", initials: "IC" },
+        { id: "axis", name: "Axis Bank", initials: "AX" },
+        { id: "kotak", name: "Kotak Mahindra Bank", initials: "KO" },
+      ]
     : [
         { id: "sbi", name: "State Bank of India", initials: "SB" },
         { id: "hdfc", name: "HDFC Bank", initials: "HD" },
@@ -719,7 +749,11 @@ function BankPicker({
       ];
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Choose a bank">
+    <div
+      className="grid grid-cols-3 gap-2 sm:grid-cols-4"
+      role="radiogroup"
+      aria-label="Choose a bank"
+    >
       {banks.map((b) => {
         const active = bankId === b.id;
         return (
@@ -801,7 +835,11 @@ function AddressForm({
         {...props}
       />
       {errors[name] && (
-        <p id={`af-${name}-error`} role="alert" className="mt-1 text-sm font-medium text-error-ink">
+        <p
+          id={`af-${name}-error`}
+          role="alert"
+          className="mt-1 text-sm font-medium text-error-ink"
+        >
           {errors[name]}
         </p>
       )}
@@ -822,7 +860,12 @@ function AddressForm({
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {field("fullName", "Full name", { autoComplete: "off" }, "af-fullName")}
-        {field("phone", "Phone (10 digits)", { inputMode: "numeric", maxLength: "10" }, "af-phone")}
+        {field(
+          "phone",
+          "Phone (10 digits)",
+          { inputMode: "numeric", maxLength: "10" },
+          "af-phone",
+        )}
         {field("line1", "Address line 1", {}, "af-line1")}
         {field("line2", "Address line 2 (optional)", {}, "af-line2")}
         {field("city", "City", {}, "af-city")}
@@ -842,7 +885,12 @@ function AddressForm({
             ))}
           </select>
         </div>
-        {field("pin", "PIN code (6 digits)", { inputMode: "numeric", maxLength: "6" }, "af-pin")}
+        {field(
+          "pin",
+          "PIN code (6 digits)",
+          { inputMode: "numeric", maxLength: "6" },
+          "af-pin",
+        )}
         {field("label", "Label (Home, Work…)", {}, "af-label")}
       </div>
       <div className="mt-4 flex justify-end gap-2">

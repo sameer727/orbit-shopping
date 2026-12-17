@@ -62,10 +62,7 @@ export default function VariantSheet({ product, open, onClose }: Props) {
         </div>
       </div>
 
-      <fieldset
-        className="mt-4"
-        aria-describedby={error ? "variant-error" : undefined}
-      >
+      <fieldset className="mt-4" aria-describedby={error ? "variant-error" : undefined}>
         <legend className="mono-label mb-2 text-ink-soft">Colour</legend>
         <div className="flex flex-wrap gap-2">
           {product.variants.map((v) => {
@@ -82,9 +79,7 @@ export default function VariantSheet({ product, open, onClose }: Props) {
                 aria-pressed={active}
                 data-testid={`variant-${v.id}`}
                 className={`flex items-center gap-2 border-2 px-3 py-2 text-sm font-medium transition-colors ${
-                  active
-                    ? "border-ink bg-ink text-cream"
-                    : "border-ink bg-card hover:bg-sand"
+                  active ? "border-ink bg-ink text-cream" : "border-ink bg-card hover:bg-sand"
                 } ${!v.inStock ? "cursor-not-allowed opacity-40" : ""}`}
               >
                 <span

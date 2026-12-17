@@ -111,7 +111,10 @@ test("E2E-06: COD rejected for an order above ₹5,000", async ({ page }) => {
   await addProduct(page, "Halo ANC Headphones", "Cloud"); // 4999 → 9498 > 5000
   await gotoCheckout(page);
   await expect(page.getByTestId("tab-cod")).toBeDisabled();
-  await page.getByTestId("tab-cod").click({ force: true }).catch(() => {});
+  await page
+    .getByTestId("tab-cod")
+    .click({ force: true })
+    .catch(() => {});
   // COD panel never becomes available; UPI stays selected
   await expect(page.locator("#panel-upi")).toBeVisible();
 });
@@ -228,7 +231,7 @@ test("E2E-18: crossing the free-delivery threshold", async ({ page }) => {
 
 test("E2E-19: bag survives a refresh", async ({ page }) => {
   await page.goto("/");
-  await addProduct(page, "Pulse Wireless Mouse", "Graphite", );
+  await addProduct(page, "Pulse Wireless Mouse", "Graphite");
   await page.reload();
   await expect(page.getByTestId("bag-count")).toHaveText("1");
   await page.goto("/bag");
@@ -364,11 +367,13 @@ test("E2E-26: full flow using keyboard only", async ({ page }) => {
   await page.getByTestId("upi-id-input").fill("demo@upi");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter"); // focus lands on pay button after tab order
-  await expect(page).toHaveURL(/\/success/, { timeout: 10_000 }).catch(async () => {
-    // fallback: click via keyboard activation if tab order differs
-    await page.getByTestId("pay-button").focus();
-    await page.keyboard.press("Enter");
-  });
+  await expect(page)
+    .toHaveURL(/\/success/, { timeout: 10_000 })
+    .catch(async () => {
+      // fallback: click via keyboard activation if tab order differs
+      await page.getByTestId("pay-button").focus();
+      await page.keyboard.press("Enter");
+    });
   await expectSuccess(page);
 });
 
@@ -376,19 +381,17 @@ test("E2E-27/28: responsive flow at 360px and 1440px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/");
   await expect(page.getByTestId("product-card").first()).toBeVisible();
-  const overflow360 = await page.evaluate(
-    () => document.body.scrollWidth > window.innerWidth,
-  );
+  const overflow360 = await page.evaluate(() => document.body.scrollWidth > window.innerWidth);
   expect(overflow360).toBe(false);
   await addProduct(page, "Pulse Wireless Mouse", "Graphite");
   await page.goto("/bag");
-  await expect(page.getByTestId("mobile-payable").or(page.getByTestId("amount-payable"))).toBeVisible();
+  await expect(
+    page.getByTestId("mobile-payable").or(page.getByTestId("amount-payable")),
+  ).toBeVisible();
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/bag");
   await expect(page.getByTestId("amount-payable")).toBeVisible();
-  const overflow1440 = await page.evaluate(
-    () => document.body.scrollWidth > window.innerWidth,
-  );
+  const overflow1440 = await page.evaluate(() => document.body.scrollWidth > window.innerWidth);
   expect(overflow1440).toBe(false);
 });

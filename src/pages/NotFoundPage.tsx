@@ -3,7 +3,10 @@ import { Compass } from "lucide-react";
 
 export default function NotFoundPage() {
   return (
-    <div className="flex flex-col items-center gap-3 px-6 py-24 text-center" data-testid="not-found">
+    <div
+      className="flex flex-col items-center gap-3 px-6 py-24 text-center"
+      data-testid="not-found"
+    >
       <Compass size={40} aria-hidden="true" className="text-ink-soft" />
       <h1 className="font-display text-3xl font-bold tracking-tight">Lost in orbit</h1>
       <p className="max-w-sm text-sm text-ink-soft">

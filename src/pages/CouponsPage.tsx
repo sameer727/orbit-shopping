@@ -112,7 +112,11 @@ export default function CouponsPage() {
           </p>
         )}
         {appliedFlash && (
-          <p role="status" className="mt-2 text-sm font-medium text-success" data-testid="coupon-applied-flash">
+          <p
+            role="status"
+            className="mt-2 text-sm font-medium text-success"
+            data-testid="coupon-applied-flash"
+          >
             <Check size={14} className="mr-1 inline" aria-hidden="true" />
             {appliedFlash} applied — taking you back to your bag…
           </p>
@@ -120,7 +124,10 @@ export default function CouponsPage() {
       </div>
 
       {appliedCouponCode && (
-        <div className="mt-4 border-2 border-success/50 bg-success/10 p-3" data-testid="currently-applied">
+        <div
+          className="mt-4 border-2 border-success/50 bg-success/10 p-3"
+          data-testid="currently-applied"
+        >
           <p className="text-sm font-medium text-success">
             <Check size={14} className="mr-1 inline" aria-hidden="true" />
             {appliedCouponCode} is applied to your bag.
@@ -171,7 +178,15 @@ interface ListProps {
   emptyText: string;
 }
 
-function CouponList({ title, coupons, subtotal, bestCode, appliedCode, onApply, emptyText }: ListProps) {
+function CouponList({
+  title,
+  coupons,
+  subtotal,
+  bestCode,
+  appliedCode,
+  onApply,
+  emptyText,
+}: ListProps) {
   if (coupons.length === 0) return emptyText ? <SectionTitle>{title}</SectionTitle> : null;
   return (
     <section className="mt-8" aria-label={title}>
@@ -189,7 +204,9 @@ function CouponList({ title, coupons, subtotal, bestCode, appliedCode, onApply, 
           />
         ))}
       </ul>
-      {coupons.length === 0 && emptyText && <p className="text-sm text-ink-soft">{emptyText}</p>}
+      {coupons.length === 0 && emptyText && (
+        <p className="text-sm text-ink-soft">{emptyText}</p>
+      )}
     </section>
   );
 }
@@ -215,7 +232,8 @@ function CouponTicket({
 }) {
   const evaluation = evaluateCoupon(coupon.code, subtotal);
   const unlocked = evaluation.ok;
-  const unlockRemaining = !unlocked && "unlockRemaining" in evaluation ? evaluation.unlockRemaining : 0;
+  const unlockRemaining =
+    !unlocked && "unlockRemaining" in evaluation ? evaluation.unlockRemaining : 0;
   const reason = !unlocked && "reason" in evaluation ? evaluation.reason : "";
   const expired = !unlocked && "reason" in evaluation && /expired/i.test(reason);
   const [copied, setCopied] = useState(false);
@@ -300,7 +318,8 @@ function CouponTicket({
               className="flex items-center gap-1.5 text-sm font-medium text-error-ink"
               data-testid={`reason-${coupon.code}`}
             >
-              <TriangleAlert size={14} aria-hidden="true" /> Expired on {formatExpiry(coupon.expiry)}
+              <TriangleAlert size={14} aria-hidden="true" /> Expired on{" "}
+              {formatExpiry(coupon.expiry)}
             </span>
           ) : (
             <span
@@ -316,7 +335,11 @@ function CouponTicket({
             className="mono-label flex items-center gap-1 border-b border-ink pb-px hover:text-orange-ink"
             aria-label={`Copy code ${coupon.code}`}
           >
-            {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+            {copied ? (
+              <Check size={12} aria-hidden="true" />
+            ) : (
+              <Copy size={12} aria-hidden="true" />
+            )}
             {copied ? "Copied" : "Copy code"}
           </button>
         </div>

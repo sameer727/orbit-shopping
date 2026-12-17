@@ -232,7 +232,9 @@ export const useShoppingStore = create<ShoppingState>()(
 
       updateAddress: (address) =>
         set((state) => ({
-          customAddresses: state.customAddresses.map((a) => (a.id === address.id ? address : a)),
+          customAddresses: state.customAddresses.map((a) =>
+            a.id === address.id ? address : a,
+          ),
         })),
 
       beginCheckout: () => {

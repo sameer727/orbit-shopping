@@ -111,7 +111,9 @@ export default function SuccessPage() {
           <div className="mt-4 flex w-full items-center gap-2 border-2 border-success/40 bg-success/10 px-3 py-2 text-left text-sm font-medium text-success">
             <Truck size={16} aria-hidden="true" />
             Estimated delivery by{" "}
-            <strong data-testid="delivery-date">{formatOrderDate(order.estimatedDelivery)}</strong>
+            <strong data-testid="delivery-date">
+              {formatOrderDate(order.estimatedDelivery)}
+            </strong>
           </div>
 
           <ul

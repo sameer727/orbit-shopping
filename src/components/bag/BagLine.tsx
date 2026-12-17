@@ -47,7 +47,9 @@ export default function BagLine({ productId, variantId, product, variant, quanti
             </p>
           </div>
           <p className="shrink-0 text-right">
-            <span className="font-display font-bold">{formatINR(product.price * quantity)}</span>
+            <span className="font-display font-bold">
+              {formatINR(product.price * quantity)}
+            </span>
             {quantity > 1 && (
               <span className="mono-label block text-ink-soft">
                 {formatINR(product.price)} each
@@ -103,7 +105,9 @@ export default function BagLine({ productId, variantId, product, variant, quanti
                 }}
                 aria-pressed={same}
                 className={`flex items-center gap-2 border-2 px-3 py-2 text-sm font-medium transition-colors ${
-                  same ? "cursor-not-allowed border-ink/25 opacity-40" : "border-ink hover:bg-sand"
+                  same
+                    ? "cursor-not-allowed border-ink/25 opacity-40"
+                    : "border-ink hover:bg-sand"
                 }`}
               >
                 <span
