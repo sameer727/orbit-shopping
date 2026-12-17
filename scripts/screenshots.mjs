@@ -1,37 +1,58 @@
 /**
- * Captures the submission screenshots from the real running preview build.
- * Usage: node scripts/screenshots.mjs [baseUrl]  (default http://localhost:4172)
+ * Captures the submission screenshots from the real running ORBIT V4 marketplace.
+ * Usage: node scripts/screenshots.mjs [baseUrl]  (default http://localhost:5173)
  * State is seeded through localStorage — the same store the app hydrates from.
  */
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-const BASE = process.argv[2] ?? "http://localhost:4172";
+const BASE = process.argv[2] ?? "http://localhost:5173";
 const OUT = join(process.cwd(), "docs", "screenshots");
 mkdirSync(join(OUT, "desktop"), { recursive: true });
 mkdirSync(join(OUT, "mobile"), { recursive: true });
 
+const sneaker = getProductRef("velocity-runner");
+const perfume = getProductRef("midnight-eau-de-parfum");
 const keyboard = getProductRef("k75-keyboard");
-const mouse = getProductRef("pulse-mouse");
-const mat = getProductRef("grid-desk-mat");
 
 function getProductRef(id) {
-  // mirrors of src/data/products.ts — keep in sync
   const map = {
-    "k75-keyboard": { name: "K75 Mechanical Keyboard", brand: "Orbit Labs", price: 449900, mrp: 599900, image: "/products/k75-keyboard.svg", imageAlt: "Compact 75 percent mechanical keyboard with orange accent keycaps" },
-    "pulse-mouse": { name: "Pulse Wireless Mouse", brand: "Orbit Labs", price: 129900, mrp: 199900, image: "/products/pulse-mouse.svg", imageAlt: "Low-profile wireless mouse shown from above" },
-    "grid-desk-mat": { name: "Grid Desk Mat", brand: "Form Studio", price: 69900, mrp: 99900, image: "/products/grid-desk-mat.svg", imageAlt: "Rectangular desk mat with faint grid pattern" },
+    "velocity-runner": {
+      name: "Velocity Runner",
+      brand: "Kinetic Footwear",
+      price: 349900,
+      mrp: 479900,
+      image: "/products/velocity-runner.webp",
+      imageAlt: "Minimalist graphite running sneaker with ivory midsole and orange heel stabilizer",
+    },
+    "midnight-eau-de-parfum": {
+      name: "Midnight Eau de Parfum",
+      brand: "Nocturne Atelier",
+      price: 249900,
+      mrp: 329900,
+      image: "/products/midnight-eau-de-parfum.webp",
+      imageAlt: "Faceted smoked-amber glass fragrance bottle with matte black cylindrical cap",
+    },
+    "k75-keyboard": {
+      name: "K75 Mechanical Keyboard",
+      brand: "Orbit Labs",
+      price: 449900,
+      mrp: 599900,
+      image: "/products/k75-keyboard.webp",
+      imageAlt: "Compact 75 percent mechanical keyboard with orange accent keycaps",
+    },
   };
   return map[id];
 }
 
 const items = [
+  { productId: "velocity-runner", variantId: "uk8-signal", quantity: 1 },
+  { productId: "midnight-eau-de-parfum", variantId: "50ml-vetiver", quantity: 1 },
   { productId: "k75-keyboard", variantId: "graphite", quantity: 1 },
-  { productId: "pulse-mouse", variantId: "signal", quantity: 2 },
 ];
-const subtotal = keyboard.price + mouse.price * 2; // 4499 + 2598 = 7097
-const totalMrp = keyboard.mrp + mouse.mrp * 2; // 5999 + 3998 = 9997
+const subtotal = sneaker.price + perfume.price + keyboard.price; // 10497
+const totalMrp = sneaker.mrp + perfume.mrp + keyboard.mrp; // 14097
 const couponDiscount = 30000; // LAUNCH15 capped
 const totals = {
   totalMrp,
@@ -45,13 +66,12 @@ const totals = {
   freeDeliveryRemaining: 0,
 };
 
-const bagState = { items, appliedCouponCode: "LAUNCH15", selectedAddressId: "addr-home", completedOrder: null };
-
 const orderSnapshot = {
   orderId: "ORB-DEMO01",
   items: [
+    { ...sneaker, variant: "UK 8 · Signal", quantity: 1, productId: "velocity-runner" },
+    { ...perfume, variant: "50 ml · Vetiver", quantity: 1, productId: "midnight-eau-de-parfum" },
     { ...keyboard, variant: "Graphite", quantity: 1, productId: "k75-keyboard" },
-    { ...mouse, variant: "Signal Orange", quantity: 2, productId: "pulse-mouse" },
   ],
   totals,
   paymentLabel: "UPI · demo@•••",
@@ -62,6 +82,40 @@ const orderSnapshot = {
   codAmountDue: false,
 };
 
+const trackedOrder = {
+  ...orderSnapshot,
+  trackingStage: 2,
+  trackingHistory: [
+    {
+      stage: 0,
+      label: "Order Confirmed",
+      location: "Orbit Marketplace · Bengaluru",
+      timestamp: new Date(Date.now() - 3600_000 * 6).toISOString(),
+    },
+    {
+      stage: 1,
+      label: "Packed at Orbit Studio",
+      location: "Indiranagar Dispatch Hub",
+      timestamp: new Date(Date.now() - 3600_000 * 3).toISOString(),
+    },
+    {
+      stage: 2,
+      label: "In Transit",
+      location: "Orbit Express Air Corridor",
+      timestamp: new Date(Date.now() - 3600_000).toISOString(),
+    },
+  ],
+};
+
+const bagState = {
+  items,
+  wishlist: ["velocity-runner", "astro-designer-figurine", "miniature-saturn-sculpture"],
+  appliedCouponCode: "LAUNCH15",
+  selectedAddressId: "addr-home",
+  completedOrder: null,
+  orderHistory: [trackedOrder],
+};
+
 async function seed(page, state) {
   await page.addInitScript((value) => {
     localStorage.clear();
@@ -70,7 +124,7 @@ async function seed(page, state) {
 }
 
 async function shoot(page, name, path) {
-  await page.waitForTimeout(900); // fonts + images
+  await page.waitForTimeout(900);
   await page.screenshot({ path, fullPage: name !== "catalogue" });
   console.log("saved", path);
 }
@@ -79,7 +133,14 @@ async function capture(viewport, dir) {
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
 
-  await seed(page, { items: [], appliedCouponCode: null, selectedAddressId: "addr-home", completedOrder: null });
+  await seed(page, {
+    items: [],
+    wishlist: ["velocity-runner", "astro-designer-figurine"],
+    appliedCouponCode: null,
+    selectedAddressId: "addr-home",
+    completedOrder: null,
+    orderHistory: [trackedOrder],
+  });
   await page.goto(`${BASE}/`);
   await page.waitForSelector("[data-testid=product-card]");
   await shoot(page, "catalogue", join(OUT, dir, "01-catalogue.png"));
@@ -104,6 +165,21 @@ async function capture(viewport, dir) {
   await page.goto(`${BASE}/success`);
   await page.waitForSelector("[data-testid=order-id]");
   await shoot(page, "success", join(OUT, dir, "05-order-success.png"));
+
+  await seed(page, bagState);
+  await page.goto(`${BASE}/product/velocity-runner`);
+  await page.waitForSelector("[data-testid=product-detail-page]");
+  await shoot(page, "pdp", join(OUT, dir, "06-product-detail.png"));
+
+  await seed(page, bagState);
+  await page.goto(`${BASE}/track/ORB-DEMO01`);
+  await page.waitForSelector("[data-testid=tracking-timeline]");
+  await shoot(page, "track", join(OUT, dir, "07-track-order.png"));
+
+  await seed(page, bagState);
+  await page.goto(`${BASE}/profile`);
+  await page.waitForSelector("[data-testid=profile-page]");
+  await shoot(page, "profile", join(OUT, dir, "08-profile.png"));
 
   await browser.close();
 }

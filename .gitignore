@@ -10,3 +10,6 @@ docs/screenshots/tmp/
 
 .vercel
 docs/demo/page@*.webm
+tsconfig.tsbuildinfo
+docs/INTERVIEW_GUIDE.md
+Quickeee Engineering Assignment.pdf
