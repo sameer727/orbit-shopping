@@ -32,7 +32,7 @@ export default function Header() {
         <Link
           to="/bag"
           className="flex items-center gap-2 rounded-full py-2 pr-1.5 pl-3 text-sm text-ink transition-colors hover:bg-surface-muted"
-          aria-label={`Shopping bag, ${count} ${count === 1 ? "item" : "items"}`}
+          aria-label={`Bag — shopping bag, ${count} ${count === 1 ? "item" : "items"}`}
         >
           <span className="hidden sm:inline">Bag</span>
           <span className="relative">
