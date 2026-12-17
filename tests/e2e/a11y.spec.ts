@@ -8,9 +8,18 @@ import { expect, test } from "@playwright/test";
  */
 
 async function scan(page: import("@playwright/test").Page) {
-  // Motion animations change computed colours mid-flight; honour the reduced-motion
-  // preference (our CSS collapses all animation) so the scan is deterministic.
-  await page.emulateMedia({ reducedMotion: "reduce" });
+  // Motion animations change computed colours mid-flight. Wait until every element
+  // has reached its final opacity (Motion entrance stagger ≈ 0.55 s), so the scan
+  // measures the resting UI, not a frame of the entrance.
+  await page
+    .waitForFunction(
+      () => ![...document.querySelectorAll("body *")].some((el) => Number.parseFloat(getComputedStyle(el).opacity) < 1),
+      undefined,
+      { timeout: 5_000 },
+    )
+    .catch(() => {
+      // decorative elements may legitimately never reach opacity 1; scan anyway
+    });
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

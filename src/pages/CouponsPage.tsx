@@ -254,7 +254,7 @@ function CouponTicket({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05, duration: 0.25 }}
       data-testid={`coupon-${coupon.code}`}
-      className={`relative flex overflow-hidden border-2 border-ink ${unlocked ? "bg-card" : "bg-sand/70 opacity-80"}`}
+      className={`relative flex overflow-hidden border-2 border-ink ${unlocked ? "bg-card" : "bg-sand"}`}
     >
       {/* ticket stub */}
       <div

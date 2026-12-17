@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { useEffect } from "react";
+import { MotionConfig } from "motion/react";
 import CatalogPage from "@/pages/CatalogPage";
 import BagPage from "@/pages/BagPage";
 import CouponsPage from "@/pages/CouponsPage";
@@ -21,6 +22,7 @@ export default function App() {
   }, [revalidateCoupon]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex min-h-dvh flex-col">
       <Header />
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 sm:px-6">
@@ -35,5 +37,6 @@ export default function App() {
       </main>
       <Footer />
     </div>
+    </MotionConfig>
   );
 }
