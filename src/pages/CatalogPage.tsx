@@ -125,13 +125,13 @@ export default function CatalogPage() {
         </motion.div>
 
         {/* Central layered poster stage: giant full-width type BEHIND overlapping headphones + orbital trajectory */}
-        <div className="relative flex min-h-[360px] flex-col items-center justify-center py-8 sm:min-h-[460px] sm:py-12">
+        <div className="relative flex flex-col items-center justify-center py-6 sm:min-h-[450px] sm:py-10">
           {/* Monumental background typography */}
           <motion.h1
             initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.06 }}
-            className="pointer-events-none relative z-0 text-center font-display text-[clamp(3.2rem,11.5vw,9.4rem)] leading-[0.84] font-bold tracking-[-0.055em] text-ink uppercase select-none"
+            className="pointer-events-none relative z-0 text-center font-display text-[clamp(3.1rem,12.5vw,9.8rem)] leading-[0.84] font-bold tracking-[-0.045em] text-ink uppercase select-none"
           >
             <span className="block">OBJECTS</span>
             <span className="block text-accent">IN MOTION.</span>
@@ -142,34 +142,34 @@ export default function CatalogPage() {
             initial={{ opacity: 0, scale: 0.86 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.16 }}
-            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center text-ink"
+            className="pointer-events-none relative z-10 mt-2 flex items-center justify-center text-ink sm:absolute sm:inset-0 sm:mt-0"
           >
-            <OrbitalMark size={430} className="h-[290px] w-[290px] sm:h-[430px] sm:w-[430px]" />
-          </motion.div>
+            <OrbitalMark size={420} className="h-[240px] w-[240px] sm:h-[420px] sm:w-[420px]" />
 
-          {/* Overlapping sculptural flagship product */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.88, y: 20, rotate: -4 }}
-            animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
-            transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.12 }}
-            style={
-              reduceMotion
-                ? undefined
-                : {
-                    transform: `translate3d(${heroTilt.x}px, ${heroTilt.y}px, 0)`,
-                    transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
-                  }
-            }
-            className="pointer-events-none absolute z-10 w-[230px] sm:w-[320px] lg:w-[360px]"
-          >
-            <img
-              src="/products/hero-orbit-v3.webp"
-              alt="Halo ANC wireless over-ear headphones in matte obsidian with signal orange hinge ring"
-              width={1200}
-              height={1200}
-              fetchPriority="high"
-              className="h-auto w-full rounded-full object-contain mix-blend-lighten drop-shadow-[0_30px_54px_rgba(0,0,0,0.9)]"
-            />
+            {/* Overlapping sculptural flagship product with soft radial edge fade */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.88, y: 16, rotate: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+              transition={{ duration: DURATION.hero, ease: EASE_EXPO, delay: 0.12 }}
+              style={
+                reduceMotion
+                  ? undefined
+                  : {
+                      transform: `translate3d(${heroTilt.x}px, ${heroTilt.y}px, 0)`,
+                      transition: "transform 220ms cubic-bezier(0.16, 1, 0.3, 1)",
+                    }
+              }
+              className="pointer-events-none absolute w-[195px] sm:w-[270px] lg:w-[300px]"
+            >
+              <img
+                src="/products/hero-orbit-v3.webp"
+                alt="Halo ANC wireless over-ear headphones in matte obsidian with signal orange hinge ring"
+                width={1200}
+                height={1200}
+                fetchPriority="high"
+                className="h-auto w-full object-contain [mask-image:radial-gradient(circle,black_52%,transparent_74%)] drop-shadow-[0_24px_44px_rgba(0,0,0,0.9)]"
+              />
+            </motion.div>
           </motion.div>
         </div>
 
