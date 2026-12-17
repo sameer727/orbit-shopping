@@ -40,11 +40,24 @@ export default function VariantSheet({ product, open, onClose }: Props) {
     window.setTimeout(onClose, 700);
   };
 
+  const optionLabel =
+    product.category === "sneakers"
+      ? "UK Size & Colourway"
+      : product.category === "fashion"
+        ? "Size & Finish"
+        : product.category === "beauty"
+          ? "Volume & Scent"
+          : product.category === "food"
+            ? "Pack & Flavour"
+            : product.category === "toys" || product.category === "unusual"
+              ? "Edition & Finish"
+              : "Colour & Option";
+
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title="Choose a colour"
+      title={`Select ${optionLabel.toLowerCase()}`}
       description={product.name}
       testId="variant-sheet"
     >
@@ -65,7 +78,9 @@ export default function VariantSheet({ product, open, onClose }: Props) {
       </div>
 
       <fieldset className="mt-5" aria-describedby={error ? "variant-error" : undefined}>
-        <legend className="mb-2 text-[13px] font-medium text-ink-secondary">Colour</legend>
+        <legend className="code-label mb-2 font-medium text-ink-secondary uppercase">
+          {optionLabel}
+        </legend>
         <div className="flex flex-wrap gap-2">
           {product.variants.map((v) => {
             const active = selected === v.id;
@@ -106,7 +121,7 @@ export default function VariantSheet({ product, open, onClose }: Props) {
           role="alert"
           className="mt-2.5 text-sm font-medium text-error-ink"
         >
-          Choose a colour before adding to bag.
+          Choose a colour or option before adding to bag.
         </p>
       )}
 

@@ -13,13 +13,50 @@ export interface CouponNotice {
   reason: string;
 }
 
+export interface TrackingMilestone {
+  stage: number;
+  label: string;
+  location: string;
+  timestamp: string;
+}
+
+export interface TrackedOrder extends OrderSnapshot {
+  trackingStage: 0 | 1 | 2 | 3 | 4;
+  trackingHistory: TrackingMilestone[];
+}
+
+export interface DemoProfile {
+  name: string;
+  handle: string;
+  email: string;
+  city: string;
+}
+
+export const TRACKING_STAGES = [
+  { stage: 0, label: "Order Confirmed", location: "Orbit Marketplace · Bengaluru" },
+  { stage: 1, label: "Packed at Orbit Studio", location: "Indiranagar Dispatch Hub" },
+  { stage: 2, label: "In Transit", location: "Orbit Express Air Corridor" },
+  { stage: 3, label: "Out for Delivery", location: "Local Courier Partner" },
+  { stage: 4, label: "Delivered", location: "Handed to Recipient" },
+] as const;
+
+const DEFAULT_PROFILE: DemoProfile = {
+  name: "Aarav Sharma",
+  handle: "@aarav.orbit",
+  email: "aarav.demo@orbit.store",
+  city: "Bengaluru, KA",
+};
+
 interface ShoppingState {
   items: CartItem[];
+  wishlist: string[];
   appliedCouponCode: string | null;
   selectedAddressId: string | null;
   /** user-added demo addresses live in memory only (not persisted) */
   customAddresses: Address[];
   completedOrder: OrderSnapshot | null;
+  orderHistory: TrackedOrder[];
+  demoProfile: DemoProfile;
   couponNotice: CouponNotice | null;
   /** "processing" blocks any further submission synchronously */
   checkoutPhase: "idle" | "processing";
@@ -31,6 +68,8 @@ interface ShoppingState {
   removeItem: (productId: string, variantId: string) => void;
   changeVariant: (productId: string, fromVariantId: string, toVariantId: string) => void;
   clearBag: () => void;
+
+  toggleWishlist: (productId: string) => void;
 
   applyCoupon: (code: string) => { ok: boolean; reason?: string };
   removeCoupon: () => void;
@@ -52,6 +91,11 @@ interface ShoppingState {
   cancelCheckout: () => void;
   startNewOrder: () => void;
   dismissCouponNotice: () => void;
+
+  advanceOrderTracking: (orderId: string) => void;
+  seedSampleOrder: () => TrackedOrder;
+  updateProfile: (patch: Partial<DemoProfile>) => void;
+  resetDemoData: () => void;
 }
 
 /** Bag key so identical (product, variant) lines merge. */
@@ -79,14 +123,45 @@ function sanitizeItems(items: unknown): CartItem[] {
   return [...seen.values()];
 }
 
+function sanitizeWishlist(ids: unknown): string[] {
+  if (!Array.isArray(ids)) return [];
+  const unique = new Set<string>();
+  for (const id of ids) {
+    if (typeof id === "string" && getProduct(id)) {
+      unique.add(id);
+    }
+  }
+  return [...unique];
+}
+
+function buildTrackedOrder(snapshot: OrderSnapshot, initialStage: 0 | 1 | 2 = 1): TrackedOrder {
+  const baseMs = Date.parse(snapshot.placedAt) || Date.now();
+  const milestones: TrackingMilestone[] = TRACKING_STAGES.slice(0, initialStage + 1).map(
+    (s, idx) => ({
+      stage: s.stage,
+      label: s.label,
+      location: s.location,
+      timestamp: new Date(baseMs + idx * 1000 * 60 * 42).toISOString(),
+    }),
+  );
+  return {
+    ...snapshot,
+    trackingStage: initialStage,
+    trackingHistory: milestones,
+  };
+}
+
 export const useShoppingStore = create<ShoppingState>()(
   persist(
     (set, get) => ({
       items: [],
+      wishlist: [],
       appliedCouponCode: null,
       selectedAddressId: ADDRESSES[0]?.id ?? null,
       customAddresses: [],
       completedOrder: null,
+      orderHistory: [],
+      demoProfile: DEFAULT_PROFILE,
       couponNotice: null,
       checkoutPhase: "idle",
 
@@ -163,7 +238,6 @@ export const useShoppingStore = create<ShoppingState>()(
             (i) => i.productId === productId && i.variantId === toVariantId,
           );
           if (target) {
-            // merge quantities safely, respecting the per-line maximum
             target.quantity = Math.min(MAX_QTY_PER_LINE, target.quantity + from.quantity);
           } else {
             items.push({ productId, variantId: toVariantId, quantity: from.quantity });
@@ -175,6 +249,18 @@ export const useShoppingStore = create<ShoppingState>()(
 
       clearBag: () => {
         set({ items: [], appliedCouponCode: null, couponNotice: null });
+      },
+
+      toggleWishlist: (productId) => {
+        if (!getProduct(productId)) return;
+        set((state) => {
+          const exists = state.wishlist.includes(productId);
+          return {
+            wishlist: exists
+              ? state.wishlist.filter((id) => id !== productId)
+              : [...state.wishlist, productId],
+          };
+        });
       },
 
       applyCoupon: (code) => {
@@ -240,7 +326,6 @@ export const useShoppingStore = create<ShoppingState>()(
       beginCheckout: () => {
         const { items, completedOrder, checkoutPhase, appliedCouponCode } = get();
         if (items.length === 0 || completedOrder || checkoutPhase !== "idle") return false;
-        // coupon must still be eligible at the moment of payment
         if (appliedCouponCode) {
           const subtotal = computeTotals(items, null).merchandiseSubtotal;
           if (!evaluateCoupon(appliedCouponCode, subtotal).ok) {
@@ -261,7 +346,15 @@ export const useShoppingStore = create<ShoppingState>()(
           paymentKind: args.paymentKind,
           address: args.address,
         });
-        set({ completedOrder: snapshot, checkoutPhase: "idle" });
+        const tracked = buildTrackedOrder(snapshot, 1);
+        set((state) => ({
+          completedOrder: snapshot,
+          orderHistory: [
+            tracked,
+            ...state.orderHistory.filter((o) => o.orderId !== snapshot.orderId),
+          ],
+          checkoutPhase: "idle",
+        }));
         return snapshot;
       },
 
@@ -277,6 +370,74 @@ export const useShoppingStore = create<ShoppingState>()(
         }),
 
       dismissCouponNotice: () => set({ couponNotice: null }),
+
+      advanceOrderTracking: (orderId) =>
+        set((state) => ({
+          orderHistory: state.orderHistory.map((order) => {
+            if (order.orderId !== orderId || order.trackingStage >= 4) return order;
+            const nextStage = (order.trackingStage + 1) as 0 | 1 | 2 | 3 | 4;
+            const meta = TRACKING_STAGES[nextStage]!;
+            return {
+              ...order,
+              trackingStage: nextStage,
+              trackingHistory: [
+                ...order.trackingHistory,
+                {
+                  stage: meta.stage,
+                  label: meta.label,
+                  location: nextStage === 4 ? `Delivered to ${order.shipTo}` : meta.location,
+                  timestamp: new Date().toISOString(),
+                },
+              ],
+            };
+          }),
+        })),
+
+      seedSampleOrder: () => {
+        const existing = get().orderHistory.find((o) => o.orderId === "ORB-DEMO01");
+        if (existing) return existing;
+        const sampleItems: CartItem[] = [
+          { productId: "velocity-runner", variantId: "uk8-signal", quantity: 1 },
+          { productId: "midnight-eau-de-parfum", variantId: "50ml-vetiver", quantity: 1 },
+        ];
+        const totals = computeTotals(sampleItems, "LAUNCH15");
+        const snapshot = createOrderSnapshot({
+          items: sampleItems,
+          totals,
+          couponCode: "LAUNCH15",
+          paymentLabel: "UPI · demo@•••",
+          paymentKind: "upi",
+          address: ADDRESSES[0]!,
+          now: Date.now() - 1000 * 60 * 60 * 14,
+        });
+        const sample: TrackedOrder = buildTrackedOrder(
+          { ...snapshot, orderId: "ORB-DEMO01" },
+          2,
+        );
+        set((state) => ({
+          orderHistory: [sample, ...state.orderHistory],
+        }));
+        return sample;
+      },
+
+      updateProfile: (patch) =>
+        set((state) => ({
+          demoProfile: { ...state.demoProfile, ...patch },
+        })),
+
+      resetDemoData: () =>
+        set({
+          items: [],
+          wishlist: [],
+          appliedCouponCode: null,
+          selectedAddressId: ADDRESSES[0]?.id ?? null,
+          customAddresses: [],
+          completedOrder: null,
+          orderHistory: [],
+          demoProfile: DEFAULT_PROFILE,
+          couponNotice: null,
+          checkoutPhase: "idle",
+        }),
     }),
     {
       name: "orbit-shopping-v1",
@@ -285,24 +446,30 @@ export const useShoppingStore = create<ShoppingState>()(
       // only safe, necessary data is persisted — never payment form contents
       partialize: (state) => ({
         items: state.items,
+        wishlist: state.wishlist,
         appliedCouponCode: state.appliedCouponCode,
         selectedAddressId: state.selectedAddressId,
         completedOrder: state.completedOrder,
+        orderHistory: state.orderHistory,
+        demoProfile: state.demoProfile,
       }),
       migrate: (persisted) => persisted as Partial<ShoppingState>,
-      // sanitize on EVERY hydration (not just version changes): drop malformed
-      // quantities, unknown ids, and merge duplicate lines defensively
       merge: (persisted, current) => {
         const raw = (persisted ?? {}) as Partial<ShoppingState>;
         return {
           ...current,
           ...raw,
           items: sanitizeItems(raw.items),
+          wishlist: sanitizeWishlist(raw.wishlist),
+          orderHistory: Array.isArray(raw.orderHistory) ? raw.orderHistory : [],
+          demoProfile:
+            raw.demoProfile && typeof raw.demoProfile === "object"
+              ? { ...DEFAULT_PROFILE, ...raw.demoProfile }
+              : DEFAULT_PROFILE,
         };
       },
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        // drop a persisted coupon that is no longer valid (expired / below minimum)
         state.revalidateCoupon();
       },
     },

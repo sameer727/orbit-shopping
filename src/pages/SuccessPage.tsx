@@ -24,14 +24,14 @@ export default function SuccessPage() {
     <div className="pt-6 sm:pt-10" data-testid="success-page">
       <div className="mx-auto max-w-2xl">
         <div className="overflow-hidden rounded-card border border-border-subtle bg-surface shadow-card">
-          {/* signature ORBIT success moment: converging orbital paths resolving into checkmark */}
+          {/* signature ORBIT success moment: ordered objects orbiting around the central checkmark */}
           <div className="flex flex-col items-center px-4 pt-10 pb-6 text-center sm:px-10">
             <motion.div
               initial={{ scale: 0.72, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 260, damping: 20 }}
               aria-hidden="true"
-              className="relative flex h-28 w-28 items-center justify-center"
+              className="relative flex h-36 w-36 items-center justify-center"
             >
               <svg
                 viewBox="0 0 112 112"
@@ -65,6 +65,29 @@ export default function SuccessPage() {
                   transform="rotate(-24 56 56)"
                 />
               </svg>
+              {order.items.slice(0, 3).map((item, idx) => {
+                const positions = [
+                  "-top-1 -left-2",
+                  "-top-1 -right-2",
+                  "-bottom-1 left-1/2 -translate-x-1/2",
+                ];
+                return (
+                  <motion.img
+                    key={`${item.productId}-${item.variant}`}
+                    src={item.image}
+                    alt=""
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{
+                      delay: 0.15 + idx * 0.08,
+                      type: "spring",
+                      stiffness: 320,
+                      damping: 22,
+                    }}
+                    className={`absolute h-8 w-8 rounded-full border border-border-strong bg-surface object-cover shadow-card ${positions[idx] ?? ""}`}
+                  />
+                );
+              })}
               <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full bg-success shadow-[0_0_28px_-4px_rgb(34_197_94/0.6)]">
                 <svg viewBox="0 0 24 24" className="h-7 w-7">
                   <path
@@ -181,15 +204,24 @@ export default function SuccessPage() {
             ))}
           </ul>
 
-          <div className="flex flex-col items-center gap-2 px-4 pt-6 pb-8">
-            <Link
-              to="/"
-              onClick={handleContinue}
-              data-testid="continue-shopping"
-              className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-7 py-3.5 font-display text-[15px] font-bold text-canvas shadow-[0_0_24px_-6px_rgb(255_84_46/0.55)] transition-all duration-150 hover:brightness-110 active:scale-[0.99]"
-            >
-              <Check size={17} aria-hidden="true" /> Continue shopping
-            </Link>
+          <div className="flex flex-col items-center gap-3 px-4 pt-6 pb-8">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/"
+                onClick={handleContinue}
+                data-testid="continue-shopping"
+                className="inline-flex items-center gap-2 rounded-[4px] bg-accent px-7 py-3.5 font-display text-[15px] font-bold text-canvas shadow-[0_0_24px_-6px_rgb(255_84_46/0.55)] transition-all duration-150 hover:brightness-110 active:scale-[0.99]"
+              >
+                <Check size={17} aria-hidden="true" /> Continue shopping
+              </Link>
+              <Link
+                to={`/track/${order.orderId}`}
+                data-testid="track-this-order"
+                className="inline-flex items-center gap-2 rounded-[4px] border border-border-strong bg-surface-elevated px-5 py-3.5 font-display text-[15px] font-semibold text-ink transition-colors hover:border-accent"
+              >
+                <Truck size={16} aria-hidden="true" /> Track order
+              </Link>
+            </div>
             <p className="text-[12px] text-ink-muted">
               Continue shopping clears your bag and starts a fresh order.
             </p>

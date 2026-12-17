@@ -35,7 +35,7 @@ test("catalogue passes axe", async ({ page }) => {
 
 test("bag (with items) passes axe", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /K75 Mechanical Keyboard/ }).click();
+  await page.getByRole("button", { name: /^Add to Bag — K75 Mechanical Keyboard/ }).click();
   await page.getByTestId("variant-sheet").getByRole("button", { name: "Graphite" }).click();
   await page.getByTestId("variant-add").click();
   await page.goto("/bag");
@@ -58,7 +58,7 @@ test("coupons passes axe", async ({ page }) => {
 
 test("checkout passes axe", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /Grid Desk Mat/ }).click();
+  await page.getByRole("button", { name: /^Add to Bag — Grid Desk Mat/ }).click();
   await page.getByTestId("variant-sheet").getByRole("button", { name: "Sand" }).click();
   await page.getByTestId("variant-add").click();
   await page.goto("/checkout");
@@ -68,7 +68,7 @@ test("checkout passes axe", async ({ page }) => {
 
 test("variant sheet is keyboard-closable with focus restored", async ({ page }) => {
   await page.goto("/");
-  const addBtn = page.getByRole("button", { name: /Core Phone Stand/ });
+  const addBtn = page.getByRole("button", { name: /^Add to Bag — Core Phone Stand/ });
   await addBtn.focus();
   await page.keyboard.press("Enter");
   const sheet = page.getByTestId("variant-sheet");
@@ -78,4 +78,12 @@ test("variant sheet is keyboard-closable with focus restored", async ({ page }) 
   await expect(sheet).toBeHidden();
   // focus returns to the trigger
   await expect(addBtn).toBeFocused();
+});
+
+test("profile, wishlist, track, orders and product detail pass axe", async ({ page }) => {
+  for (const route of ["/product/velocity-runner", "/wishlist", "/profile", "/track", "/orders"]) {
+    await page.goto(route);
+    const violations = await scan(page);
+    expect(violations, `Expected zero axe violations on ${route}`).toEqual([]);
+  }
 });

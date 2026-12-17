@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { CATEGORIES } from "@/data/products";
 import type { Product, ProductVariant } from "@/types/product";
 import QuantityStepper from "@/components/ui/QuantityStepper";
 import Modal from "@/components/ui/Modal";
 import { useShoppingStore } from "@/store/shoppingStore";
 import { formatINR } from "@/domain/money";
+import { DURATION, EASE_EXPO } from "@/motion/tokens";
 
 interface Props {
   productId: string;
@@ -19,26 +22,39 @@ export default function BagLine({ productId, variantId, product, variant, quanti
   const removeItem = useShoppingStore((s) => s.removeItem);
   const changeVariant = useShoppingStore((s) => s.changeVariant);
   const [swapOpen, setSwapOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const categoryLabel =
+    CATEGORIES.find((c) => c.id === product.category)?.label ?? product.category;
 
   return (
-    <li className="flex gap-4 py-5 first:pt-0" data-testid="bag-line">
+    <motion.li
+      layout
+      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={reduceMotion ? undefined : { opacity: 0, x: -16 }}
+      transition={{ duration: DURATION.component, ease: EASE_EXPO }}
+      className="flex gap-4 py-5 first:pt-0"
+      data-testid="bag-line"
+    >
       <img
         src={product.image}
         alt={product.imageAlt}
         width={160}
         height={160}
         loading="lazy"
-        className="h-24 w-24 shrink-0 rounded-xl border border-border-subtle object-cover sm:h-28 sm:w-28"
+        className="h-24 w-24 shrink-0 rounded-[4px] border border-border-subtle bg-surface-muted object-cover sm:h-28 sm:w-28"
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[12px] font-medium tracking-wide text-ink-muted uppercase">
-              {product.brand}
+            <p className="code-label text-ink-muted uppercase">
+              {product.brand} · {categoryLabel}
             </p>
-            <h3 className="mt-0.5 text-[15px] leading-snug font-semibold">{product.name}</h3>
+            <h3 className="mt-0.5 font-display text-[16px] leading-snug font-bold">
+              {product.name}
+            </h3>
             <p className="mt-0.5 text-[13px] text-ink-secondary">
-              Colour: <span className="font-medium text-ink">{variant.name}</span>
+              Option: <span className="font-medium text-ink">{variant.name}</span>
             </p>
           </div>
           <p className="shrink-0 text-right">
@@ -63,7 +79,7 @@ export default function BagLine({ productId, variantId, product, variant, quanti
             className="text-[13px] font-medium text-ink-secondary underline-offset-2 transition-colors hover:text-ink hover:underline"
             data-testid={`change-variant-${productId}-${variantId}`}
           >
-            Change colour
+            Change option
           </button>
           <button
             onClick={() => removeItem(productId, variantId)}
@@ -79,7 +95,7 @@ export default function BagLine({ productId, variantId, product, variant, quanti
       <Modal
         open={swapOpen}
         onClose={() => setSwapOpen(false)}
-        title="Change colour"
+        title="Change option"
         description={`${product.name} — this replaces the ${variant.name} line`}
       >
         <div className="flex flex-wrap gap-2">
@@ -94,15 +110,15 @@ export default function BagLine({ productId, variantId, product, variant, quanti
                   setSwapOpen(false);
                 }}
                 aria-pressed={same}
-                className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-2 rounded-[4px] border px-3.5 py-2 text-sm font-medium transition-colors ${
                   same
                     ? "cursor-not-allowed border-border-subtle bg-surface-muted text-ink-muted"
-                    : "border-border-strong bg-surface hover:border-ink"
+                    : "border-border-strong bg-surface-elevated hover:border-accent"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className="h-4 w-4 rounded-full border border-ink/15"
+                  className="h-4 w-4 rounded-full border border-white/25"
                   style={{ background: v.color }}
                 />
                 {v.name}
@@ -112,9 +128,9 @@ export default function BagLine({ productId, variantId, product, variant, quanti
           })}
         </div>
         <p className="mt-3 text-sm text-ink-secondary">
-          If the chosen colour is already in your bag, quantities merge (up to 10).
+          If the chosen option is already in your bag, quantities merge (up to 10).
         </p>
       </Modal>
-    </li>
+    </motion.li>
   );
 }

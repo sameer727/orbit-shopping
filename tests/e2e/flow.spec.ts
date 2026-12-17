@@ -55,7 +55,7 @@ export async function applyCouponFromCouponsPage(page: Page, code: string) {
 
 test("E2E-01: catalogue → manual UPI → success", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("product-count")).toContainText("12 products");
+  await expect(page.getByTestId("product-count")).toContainText("22 products");
   await addProduct(page, "K75 Mechanical Keyboard", "Graphite");
   await gotoCheckout(page);
   await payWithUpiId(page, "demo@upi");
@@ -306,7 +306,9 @@ test("E2E-29: add a mock delivery address", async ({ page }) => {
   await page.goto("/");
   await addProduct(page, "Grid Desk Mat", "Sand");
   await gotoCheckout(page);
+  await page.getByTestId("add-address-btn").scrollIntoViewIfNeeded();
   await page.getByTestId("add-address-btn").click();
+  await expect(page.getByTestId("af-fullName")).toBeVisible();
   await page.getByTestId("af-fullName").fill("Test Person");
   await page.getByTestId("af-phone").fill("9876543210");
   await page.getByTestId("af-line1").fill("1 Demo Street");
@@ -398,4 +400,78 @@ test("E2E-27/28: responsive flow at 360px and 1440px", async ({ page }) => {
   await expect(page.getByTestId("amount-payable")).toBeVisible();
   const overflow1440 = await page.evaluate(() => document.body.scrollWidth > window.innerWidth);
   expect(overflow1440).toBe(false);
+});
+
+test("E2E-33: 10-department explorer filters categories and updates banner", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("cat-sneakers").scrollIntoViewIfNeeded();
+  await page.getByTestId("cat-sneakers").click();
+  await expect(page.getByTestId("category-banner")).toContainText("Sneakers");
+  await expect(page.getByTestId("product-count")).toContainText("1 product");
+  await expect(page.getByRole("heading", { name: "Velocity Runner" })).toBeVisible();
+
+  await page.getByTestId("cat-beauty").scrollIntoViewIfNeeded();
+  await page.getByTestId("cat-beauty").click();
+  await expect(page.getByTestId("category-banner")).toContainText("Beauty & Fragrance");
+  await expect(page.getByRole("heading", { name: "Midnight Eau de Parfum" })).toBeVisible();
+
+  await page.getByTestId("cat-unusual").scrollIntoViewIfNeeded();
+  await page.getByTestId("cat-unusual").click();
+  await expect(page.getByTestId("category-banner")).toContainText("Unusual Finds");
+  await expect(
+    page.getByTestId("product-card").getByRole("heading", { name: "Miniature Saturn Sculpture" }),
+  ).toBeVisible();
+});
+
+test("E2E-36: product detail page, wishlist, profile, and live order tracking", async ({ page }) => {
+  await page.goto("/product/velocity-runner");
+  await expect(page.getByTestId("product-detail-page")).toBeVisible();
+  await page.getByTestId("pdp-add-to-bag").click();
+  await expect(page.getByTestId("bag-count")).toHaveText("1");
+
+  await page.goto("/wishlist");
+  await expect(page.getByTestId("wishlist-page")).toBeVisible();
+
+  await page.goto("/profile");
+  await expect(page.getByTestId("profile-page")).toBeVisible();
+
+  await page.goto("/track");
+  await page.getByTestId("track-load-sample").click();
+  await expect(page.getByTestId("tracked-order-id")).toHaveText("ORB-DEMO01");
+  await expect(page.getByTestId("tracking-timeline")).toContainText("In Transit");
+  await page.getByTestId("advance-tracking-btn").click();
+  await expect(page.getByTestId("tracking-timeline")).toContainText("Out for Delivery");
+
+  await page.goto("/orders");
+  await expect(page.getByTestId("order-card-ORB-DEMO01")).toBeVisible();
+});
+
+test("E2E-34: cross-category shopping bag with size, ml, and pack variants", async ({ page }) => {
+  await page.goto("/");
+  await addProduct(page, "Velocity Runner", "UK 8 · Signal");
+  await addProduct(page, "Midnight Eau de Parfum", "50 ml · Vetiver");
+  await addProduct(page, "Citrus Energy Drink Pack", "4-Pack · Yuzu Orange");
+
+  await page.goto("/bag");
+  await expect(page.getByTestId("bag-line-count")).toHaveText("3 items");
+  await expect(page.getByText("UK 8 · Signal")).toBeVisible();
+  await expect(page.getByText("50 ml · Vetiver")).toBeVisible();
+  await expect(page.getByText("4-Pack · Yuzu Orange")).toBeVisible();
+  // 3499 + 2499 + 399 = 6397
+  await expect(page.getByTestId("amount-payable")).toHaveText("₹6,397");
+
+  await page.reload();
+  await expect(page.getByTestId("bag-line-count")).toHaveText("3 items");
+  await expect(page.getByTestId("amount-payable")).toHaveText("₹6,397");
+});
+
+test("E2E-35: reduced-motion emulation works with zero console errors", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByTestId("product-card").first()).toBeVisible();
+  const overflow = await page.evaluate(() => document.body.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+  expect(errors).toEqual([]);
 });

@@ -330,7 +330,7 @@ export default function CheckoutPage() {
                 <button
                   type="button"
                   onClick={() => setAddressModal({ mode: "new", id: null })}
-                  className="rounded-xl border border-dashed border-border-strong p-4 text-left transition-colors hover:border-ink"
+                  className="scroll-mb-32 rounded-xl border border-dashed border-border-strong p-4 text-left transition-colors hover:border-ink"
                   data-testid="add-address-btn"
                 >
                   <span className="text-sm font-semibold">+ Add a new address</span>

@@ -2,10 +2,15 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { AnimatePresence, MotionConfig } from "motion/react";
 import CatalogPage from "@/pages/CatalogPage";
+import ProductDetailPage from "@/pages/ProductDetailPage";
+import WishlistPage from "@/pages/WishlistPage";
 import BagPage from "@/pages/BagPage";
 import CouponsPage from "@/pages/CouponsPage";
 import CheckoutPage from "@/pages/CheckoutPage";
 import SuccessPage from "@/pages/SuccessPage";
+import OrdersPage from "@/pages/OrdersPage";
+import TrackOrderPage from "@/pages/TrackOrderPage";
+import ProfilePage from "@/pages/ProfilePage";
 import NotFoundPage from "@/pages/NotFoundPage";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -39,6 +44,22 @@ export default function App() {
                 }
               />
               <Route
+                path="/product/:id"
+                element={
+                  <PageTransition>
+                    <ProductDetailPage />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/wishlist"
+                element={
+                  <PageTransition>
+                    <WishlistPage />
+                  </PageTransition>
+                }
+              />
+              <Route
                 path="/bag"
                 element={
                   <PageTransition>
@@ -67,6 +88,38 @@ export default function App() {
                 element={
                   <PageTransition>
                     <SuccessPage />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <PageTransition>
+                    <OrdersPage />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/track"
+                element={
+                  <PageTransition>
+                    <TrackOrderPage />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/track/:orderId"
+                element={
+                  <PageTransition>
+                    <TrackOrderPage />
+                  </PageTransition>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <PageTransition>
+                    <ProfilePage />
                   </PageTransition>
                 }
               />
