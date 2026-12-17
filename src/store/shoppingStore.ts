@@ -169,7 +169,11 @@ export const useShoppingStore = create<ShoppingState>()(
         const product = getProduct(productId);
         if (!product || !getVariant(product, variantId)) return;
         set((state) => {
-          const items = state.items.map((i) => ({ ...i }));
+          // Adding to the bag after a completed order implicitly starts a
+          // fresh order — otherwise the persisted completedOrder would block
+          // every future checkout with the "already placed" screen.
+          const startingNewOrder = state.completedOrder !== null;
+          const items = startingNewOrder ? [] : state.items.map((i) => ({ ...i }));
           const existing = items.find(
             (i) => i.productId === productId && i.variantId === variantId,
           );
@@ -182,7 +186,9 @@ export const useShoppingStore = create<ShoppingState>()(
               quantity: Math.min(MAX_QTY_PER_LINE, Math.max(1, quantity)),
             });
           }
-          return { items };
+          return startingNewOrder
+            ? { items, completedOrder: null, appliedCouponCode: null, couponNotice: null }
+            : { items };
         });
         get().revalidateCoupon();
       },

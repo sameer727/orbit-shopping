@@ -177,7 +177,8 @@ body {
   }
 }
 
-/* Ticket perforation notches for Coupons */.ticket-notch-l,
+/* Ticket perforation notches for Coupons */
+.ticket-notch-l,
 .ticket-notch-r {
   position: relative;
 }

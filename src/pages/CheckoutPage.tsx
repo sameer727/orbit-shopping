@@ -52,6 +52,7 @@ export default function CheckoutPage() {
   const beginCheckout = useShoppingStore((s) => s.beginCheckout);
   const completeOrder = useShoppingStore((s) => s.completeOrder);
   const cancelCheckout = useShoppingStore((s) => s.cancelCheckout);
+  const startNewOrder = useShoppingStore((s) => s.startNewOrder);
   const selectAddress = useShoppingStore((s) => s.selectAddress);
   const addAddress = useShoppingStore((s) => s.addAddress);
   const updateAddress = useShoppingStore((s) => s.updateAddress);
@@ -149,6 +150,7 @@ export default function CheckoutPage() {
             </Link>
             <Link
               to="/"
+              onClick={() => startNewOrder()}
               className="rounded-[4px] bg-accent px-4 py-2.5 font-display text-sm font-semibold text-canvas transition-[filter] hover:brightness-110"
             >
               New order

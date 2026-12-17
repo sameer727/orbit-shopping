@@ -149,18 +149,20 @@ export default function ProductCard({ product, index = 0, featured = false, onAd
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col gap-1.5 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="code-label text-ink-muted uppercase">{product.brand}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <p className="code-label min-w-0 truncate text-ink-muted uppercase">
+            {product.brand}
+          </p>
           <span
-            className="code-label flex items-center gap-1.5 rounded-full border border-border-subtle px-2 py-0.5 text-[10px] uppercase"
+            className="code-label flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border-subtle px-2 py-0.5 text-[10px] whitespace-nowrap uppercase"
             style={{ color: accent }}
           >
             <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
+              className="inline-block h-1.5 w-1.5 shrink-0 rounded-full"
               style={{ backgroundColor: accent }}
               aria-hidden="true"
             />
-            {categoryMeta?.label ?? product.category}
+            <span className="min-w-0 truncate">{categoryMeta?.label ?? product.category}</span>
           </span>
         </div>
         <h3 className="font-display text-[17px] leading-snug font-bold tracking-tight text-ink">
